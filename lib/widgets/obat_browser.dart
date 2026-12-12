@@ -16,6 +16,7 @@ class ObatBrowser extends StatefulWidget {
     required this.onRetry,
     required this.onTapObat,
     this.bottomInset = 0,
+    this.trailingBuilder,
     super.key,
   });
 
@@ -25,6 +26,8 @@ class ObatBrowser extends StatefulWidget {
 
   /// Ruang kosong di bawah daftar (mis. agar tidak tertutup tombol FAB).
   final double bottomInset;
+    /// Widget di sisi kanan tiap item. Jika `null`, tampil lencana golongan.
+  final Widget Function(Obat obat)? trailingBuilder;
 
   @override
   State<ObatBrowser> createState() => _ObatBrowserState();
@@ -143,7 +146,8 @@ class _ObatBrowserState extends State<ObatBrowser> {
                 ),
                 title: Text(obat.displayName),
                 subtitle: Text(_subtitle(obat)),
-                trailing: GolonganBadge(golongan: obat.golongan),
+                    trailing: widget.trailingBuilder?.call(obat) ??
+                    GolonganBadge(golongan: obat.golongan),
                 onTap: () => widget.onTapObat(obat),
               ),
             );

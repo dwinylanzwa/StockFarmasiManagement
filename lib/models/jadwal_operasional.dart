@@ -73,6 +73,17 @@ class JadwalOperasional extends Equatable {
     return null;
   }
 
+    /// Apakah apotek buka pada [waktu] (waktu lokal perangkat).
+  ///
+  /// `DateTime.weekday` memakai 1 = Senin … 7 = Minggu, sama dengan
+  /// nilai ISO di [Hari].
+  bool bukaPada(DateTime waktu) {
+    if (!hari.contains(Hari.fromIso(waktu.weekday))) return false;
+    if (buka24Jam) return true;
+    final menit = waktu.hour * 60 + waktu.minute;
+    return menit >= bukaMenit && menit < tutupMenit;
+  }
+
   /// Field siap tulis ke dokumen apotek. Saat 24 jam, jam diisi 0.
   Map<String, Object?> toMap() {
     return {

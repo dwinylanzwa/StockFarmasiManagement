@@ -11,10 +11,9 @@ import 'apotek_service.dart';
 /// diizinkan. Penegak sebenarnya adalah Firestore Rules.
 class ApotekController {
   ApotekController({
-    required ApotekService apotekService,
-    required AppUser? Function() currentUser,
-  })  : _apotekService = apotekService,
-        _currentUser = currentUser;
+    required this._apotekService,
+    required this._currentUser,
+  });
 
   final ApotekService _apotekService;
   final AppUser? Function() _currentUser;

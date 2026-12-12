@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:halobat/errors/admin_exception.dart';
 import 'package:halobat/models/apotek_draft.dart';
 import 'package:halobat/models/app_user.dart';
-import 'package:halobat/models/user_role.dart';
 import 'package:halobat/models/hari.dart';
 import 'package:halobat/models/jadwal_operasional.dart';
+import 'package:halobat/models/user_role.dart';
 import 'package:halobat/services/apotek_controller.dart';
 import 'package:halobat/services/apotek_service.dart';
 

@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
+import 'package:flutter/foundation.dart';
 
 /// Error pada aksi administrasi. [message] aman ditampilkan ke pengguna.
 final class AdminActionException implements Exception {
@@ -7,6 +8,7 @@ final class AdminActionException implements Exception {
   /// Mengubah error apa pun menjadi [AdminActionException].
   factory AdminActionException.from(Object error) {
     if (error is AdminActionException) return error;
+        debugPrint('[AdminAction] error asli: $error');
     if (error is FirebaseException) {
       return switch (error.code) {
         'permission-denied' => const AdminActionException(

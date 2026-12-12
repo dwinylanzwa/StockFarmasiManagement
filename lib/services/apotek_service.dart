@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,20 +47,48 @@ class ApotekService {
   }
 
   /// Membuat apotek baru (selalu aktif) dan mengembalikan id-nya.
-  Future<String> create(
-    ApotekDraft draft, {
-    required String createdByUid,
-  }) async {
-    final ref = _apotek.doc();
-    await ref.set({
-      ...draft.toMap(),
-      'isActive': true,
-      'createdBy': createdByUid,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    return ref.id;
-  }
+
+Future<String> create(
+  ApotekDraft draft, {
+  required String createdByUid,
+}) async {
+  final ref = _apotek.doc();
+
+  final data = {
+    ...draft.toMap(),
+    'isActive': true,
+    'createdBy': createdByUid,
+    'createdAt': FieldValue.serverTimestamp(),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
+
+  debugPrint('========== DEBUG CREATE APOTEK ==========');
+  debugPrint('UID: $createdByUid');
+  debugPrint('DATA: $data');
+  debugPrint('PROJECT ID: ${_firestore.app.options.projectId}');
+  debugPrint('==========================================');
+final authUser = FirebaseAuth.instance.currentUser;
+
+final profileSnapshot = authUser == null
+    ? null
+    : await _firestore
+        .collection('users')
+        .doc(authUser.uid)
+        .get();
+
+debugPrint('========== AUTH DIAGNOSTIC ==========');
+debugPrint('Auth UID: ${authUser?.uid}');
+debugPrint('Created By UID: $createdByUid');
+debugPrint('Profile Exists: ${profileSnapshot?.exists}');
+debugPrint('Profile Role: ${profileSnapshot?.data()?['role']}');
+debugPrint('Profile Active: ${profileSnapshot?.data()?['isActive']}');
+debugPrint('Latitude: ${draft.latitude}');
+debugPrint('Longitude: ${draft.longitude}');
+debugPrint('=====================================');
+  await ref.set(data);
+  return ref.id;
+}
+
 
   Future<void> update(String id, ApotekDraft draft) {
     return _apotek.doc(id).update({

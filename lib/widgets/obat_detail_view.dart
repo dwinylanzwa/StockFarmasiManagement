@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/obat.dart';
 import 'golongan_badge.dart';
+import 'ketersediaan_section.dart';
 
 /// Isi halaman detail obat (read-only), dipakai Pengguna.
 class ObatDetailView extends StatelessWidget {
@@ -59,13 +60,10 @@ class ObatDetailView extends StatelessWidget {
         _TextSection(title: 'Deskripsi', body: obat.deskripsi),
         _TextSection(title: 'Indikasi', body: obat.indikasi),
         _TextSection(title: 'Peringatan', body: obat.peringatan),
-        const SizedBox(height: 16),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.inventory_2_outlined),
-            title: Text('Ketersediaan'),
-            subtitle: Text('Informasi stok akan tersedia pada tahap berikutnya.'),
-          ),
+        const SizedBox(height: 24),
+        KetersediaanSection(
+          obatId: obat.id,
+          requiresPrescription: obat.golongan.requiresPrescription,
         ),
       ],
     );

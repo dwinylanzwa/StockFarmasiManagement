@@ -3,8 +3,12 @@
 /// Setiap fungsi mengembalikan `null` jika valid, atau pesan error
 /// berbahasa Indonesia jika tidak valid.
 /// 
+library;
 import '../models/apotek_draft.dart';
-import '../models/obat_draft.dart'; 
+import '../models/batch.dart';
+import '../models/edukasi_draft.dart';
+import '../models/obat_draft.dart';
+
 abstract final class Validators {
   static final RegExp _emailRegex =
       RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[A-Za-z]{2,}$');
@@ -34,6 +38,20 @@ abstract final class Validators {
     }
     return null;
   }
+    static String? nomorLot(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Nomor lot wajib diisi.';
+    if (text.length > 50) return 'Nomor lot maksimal 50 karakter.';
+    return null;
+  }
+
+  static String? jumlahStok(String? value) {
+    final number = int.tryParse((value ?? '').trim());
+    if (number == null) return 'Masukkan angka bulat.';
+    if (number <= 0) return 'Jumlah harus lebih dari 0.';
+    if (number > StokConfig.maxJumlah) return 'Jumlah terlalu besar.';
+    return null;
+  }
 
   static String? alamatApotek(String? value) {
     final text = value?.trim() ?? '';
@@ -41,6 +59,26 @@ abstract final class Validators {
     if (text.length < 5) return 'Alamat minimal 5 karakter.';
     if (text.length > ApotekLimits.alamat) {
       return 'Alamat maksimal ${ApotekLimits.alamat} karakter.';
+    }
+    return null;
+  }
+
+  static String? judulEdukasi(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Judul wajib diisi.';
+    if (text.length < 3) return 'Judul minimal 3 karakter.';
+    if (text.length > EdukasiLimits.judul) {
+      return 'Judul maksimal ${EdukasiLimits.judul} karakter.';
+    }
+    return null;
+  }
+
+  static String? isiEdukasi(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Isi artikel wajib diisi.';
+    if (text.length < 10) return 'Isi artikel minimal 10 karakter.';
+    if (text.length > EdukasiLimits.isi) {
+      return 'Isi artikel maksimal ${EdukasiLimits.isi} karakter.';
     }
     return null;
   }

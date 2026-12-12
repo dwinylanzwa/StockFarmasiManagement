@@ -9,10 +9,9 @@ import 'user_service.dart';
 /// [AdminActionException] jika gagal atau tidak diizinkan.
 class UserAdminController {
   UserAdminController({
-    required UserService userService,
-    required AppUser? Function() currentUser,
-  })  : _userService = userService,
-        _currentUser = currentUser;
+    required this._userService,
+    required this._currentUser,
+  });
 
   final UserService _userService;
   final AppUser? Function() _currentUser;

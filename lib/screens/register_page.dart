@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+
 import '../errors/auth_exception.dart';
+import '../navigation/route_paths.dart';
 import '../providers/auth_provider.dart';
 import '../utils/validators.dart';
 import '../widgets/password_field.dart';
-import 'package:go_router/go_router.dart';
-import '../navigation/route_paths.dart';
 
 /// Registrasi mandiri. SENGAJA tidak ada pilihan role: semua akun yang
 /// dibuat di sini berstatus Pengguna.

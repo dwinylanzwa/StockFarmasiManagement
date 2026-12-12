@@ -11,10 +11,9 @@ import 'obat_service.dart';
 /// [ObatActionException] jika gagal atau tidak diizinkan.
 class ObatController {
   ObatController({
-    required ObatService obatService,
-    required AppUser? Function() currentUser,
-  })  : _obatService = obatService,
-        _currentUser = currentUser;
+    required this._obatService,
+    required this._currentUser,
+  });
 
   final ObatService _obatService;
   final AppUser? Function() _currentUser;

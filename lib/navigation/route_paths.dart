@@ -20,6 +20,7 @@ abstract final class RoutePaths {
   static const String apotekerStok = '/apoteker/stok';
   static const String apotekerKonsultasi = '/apoteker/konsultasi';
   static const String apotekerProfile = '/apoteker/profile';
+  static String apotekerStokDetail(String obatId) => '$apotekerStok/$obatId';
 
   // Superadmin
   static const String superadmin = '/superadmin';
@@ -27,6 +28,12 @@ abstract final class RoutePaths {
   static const String superadminApoteker = '/superadmin/apoteker';
   static const String superadminSettings = '/superadmin/settings';
   static const String superadminProfile = '/superadmin/profile';
+
+  // Edukasi
+  static String penggunaEdukasiDetail(String id) => '$penggunaEdukasi/$id';
+  static const String apotekerEdukasi = '/apoteker/edukasi';
+  static const String apotekerEdukasiTambah = '/apoteker/edukasi/tambah';
+  static String apotekerEdukasiDetail(String id) => '$apotekerEdukasi/$id';
 
   // Kelola apotek (Superadmin)
   static const String superadminApotek = '/superadmin/settings/apotek';

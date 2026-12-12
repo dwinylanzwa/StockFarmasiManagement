@@ -48,7 +48,7 @@ void main() {
     test('hari tidak berurutan dan setiap hari', () {
       const sebagian = JadwalOperasional(hari: {Hari.senin, Hari.rabu});
       expect(sebagian.ringkasHari, 'Senin, Rabu');
-      expect(JadwalOperasional(hari: {...Hari.values}).ringkasHari, 'Setiap hari');
+      expect(const JadwalOperasional(hari: {...Hari.values}).ringkasHari, 'Setiap hari');
     });
   });
 
@@ -64,5 +64,26 @@ void main() {
       throwsFormatException,
     );
     expect(() => JadwalOperasional.fromMap({}), throwsFormatException);
+  });
+
+  group('bukaPada', () {
+    // 30 November 2026 adalah hari Senin.
+    test('jam dan hari sesuai jadwal standar', () {
+      expect(JadwalOperasional.standar.bukaPada(DateTime(2026, 11, 30, 10)), isTrue);
+      expect(JadwalOperasional.standar.bukaPada(DateTime(2026, 11, 30, 8)), isTrue);
+      expect(JadwalOperasional.standar.bukaPada(DateTime(2026, 11, 30, 7, 59)), isFalse);
+      expect(JadwalOperasional.standar.bukaPada(DateTime(2026, 11, 30, 21)), isFalse);
+    });
+
+    test('hari yang tidak dipilih dianggap tutup', () {
+      // 6 Desember 2026 adalah hari Minggu.
+      expect(JadwalOperasional.standar.bukaPada(DateTime(2026, 12, 6, 10)), isFalse);
+    });
+
+    test('24 jam hanya bergantung pada hari', () {
+      const jadwal = JadwalOperasional(hari: {Hari.minggu}, buka24Jam: true);
+      expect(jadwal.bukaPada(DateTime(2026, 12, 6, 3)), isTrue);
+      expect(jadwal.bukaPada(DateTime(2026, 11, 30, 3)), isFalse);
+    });
   });
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,13 +6,17 @@ import '../models/auth_state.dart';
 import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 import '../screens/apoteker/apoteker_dashboard_screen.dart';
+import '../screens/apoteker/edukasi_form_screen.dart';
+import '../screens/apoteker/edukasi_list_screen.dart';
 import '../screens/apoteker/konsultasi_screen.dart';
 import '../screens/apoteker/obat_form_screen.dart';
 import '../screens/apoteker/obat_screen.dart';
 import '../screens/apoteker/profile_screen.dart';
+import '../screens/apoteker/stok_detail_screen.dart';
 import '../screens/apoteker/stok_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
+import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
 import '../screens/pengguna/konsultasi_screen.dart';
 import '../screens/pengguna/obat_detail_screen.dart';
@@ -22,13 +25,13 @@ import '../screens/pengguna/profile_screen.dart';
 import '../screens/pengguna/user_dashboard_screen.dart';
 import '../screens/register_page.dart';
 import '../screens/splash_page.dart';
+import '../screens/superadmin/apotek_form_screen.dart';
+import '../screens/superadmin/apotek_list_screen.dart';
 import '../screens/superadmin/apoteker_screen.dart';
 import '../screens/superadmin/profile_screen.dart';
 import '../screens/superadmin/settings_screen.dart';
 import '../screens/superadmin/superadmin_dashboard_screen.dart';
 import '../screens/superadmin/users_screen.dart';
-import '../screens/superadmin/apotek_form_screen.dart';
-import '../screens/superadmin/apotek_list_screen.dart';
 import 'main_navigation.dart';
 import 'role_navigation.dart';
 import 'route_guard.dart';
@@ -88,6 +91,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ObatDetailScreen(obatId: state.pathParameters['id']!),
             ),
           ],
+          RoutePaths.penggunaEdukasi: [
+            GoRoute(
+              path: ':id',
+              builder: (_, state) =>
+                  EdukasiDetailScreen(edukasiId: state.pathParameters['id']!),
+            ),
+          ],
         },
       ),
       _roleShell(
@@ -100,6 +110,24 @@ final routerProvider = Provider<GoRouter>((ref) {
           ApotekerProfileScreen(),
         ],
         subRoutes: {
+          RoutePaths.apoteker: [
+            GoRoute(
+              path: 'edukasi',
+              builder: (_, _) => const ApotekerEdukasiScreen(),
+              routes: [
+                // 'tambah' harus didaftarkan SEBELUM ':id'.
+                GoRoute(
+                  path: 'tambah',
+                  builder: (_, _) => const EdukasiFormScreen(),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) =>
+                      EdukasiFormScreen(edukasiId: state.pathParameters['id']),
+                ),
+              ],
+            ),
+          ],
           RoutePaths.apotekerObat: [
             // 'tambah' harus didaftarkan SEBELUM ':id'.
             GoRoute(
@@ -110,6 +138,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: ':id',
               builder: (_, state) =>
                   ObatFormScreen(obatId: state.pathParameters['id']),
+            ),
+          ],
+          RoutePaths.apotekerStok: [
+            GoRoute(
+              path: ':obatId',
+              builder: (_, state) =>
+                  StokDetailScreen(obatId: state.pathParameters['obatId']!),
             ),
           ],
         },
