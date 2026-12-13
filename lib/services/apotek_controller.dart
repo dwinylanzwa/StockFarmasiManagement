@@ -1,6 +1,6 @@
 import '../errors/admin_exception.dart';
-import '../models/app_user.dart';
 import '../models/apotek_draft.dart';
+import '../models/app_user.dart';
 import '../models/user_role.dart';
 import '../utils/validators.dart';
 import 'apotek_service.dart';

@@ -35,6 +35,13 @@ abstract final class RoutePaths {
   static const String apotekerEdukasiTambah = '/apoteker/edukasi/tambah';
   static String apotekerEdukasiDetail(String id) => '$apotekerEdukasi/$id';
 
+  // Konsultasi
+  static const String penggunaKonsultasiBaru = '/pengguna/konsultasi/baru';
+  static String penggunaKonsultasiDetail(String id) =>
+      '$penggunaKonsultasi/$id';
+  static String apotekerKonsultasiDetail(String id) =>
+      '$apotekerKonsultasi/$id';
+
   // Kelola apotek (Superadmin)
   static const String superadminApotek = '/superadmin/settings/apotek';
   static const String superadminApotekTambah =

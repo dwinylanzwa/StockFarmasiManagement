@@ -14,11 +14,13 @@ import '../screens/apoteker/obat_screen.dart';
 import '../screens/apoteker/profile_screen.dart';
 import '../screens/apoteker/stok_detail_screen.dart';
 import '../screens/apoteker/stok_screen.dart';
+import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
 import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
 import '../screens/pengguna/konsultasi_screen.dart';
+import '../screens/pengguna/konsultasi_baru_screen.dart';
 import '../screens/pengguna/obat_detail_screen.dart';
 import '../screens/pengguna/obat_screen.dart';
 import '../screens/pengguna/profile_screen.dart';
@@ -84,6 +86,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           PenggunaProfileScreen(),
         ],
         subRoutes: {
+          RoutePaths.penggunaKonsultasi: [
+            // 'baru' harus didaftarkan SEBELUM ':id'.
+            GoRoute(
+              path: 'baru',
+              builder: (_, _) => const KonsultasiBaruScreen(),
+            ),
+            GoRoute(
+              path: ':id',
+              builder: (_, state) => KonsultasiChatScreen(
+                konsultasiId: state.pathParameters['id']!,
+              ),
+            ),
+          ],
           RoutePaths.penggunaObat: [
             GoRoute(
               path: ':id',
@@ -110,6 +125,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ApotekerProfileScreen(),
         ],
         subRoutes: {
+          RoutePaths.apotekerKonsultasi: [
+            GoRoute(
+              path: ':id',
+              builder: (_, state) => KonsultasiChatScreen(
+                konsultasiId: state.pathParameters['id']!,
+              ),
+            ),
+          ],
           RoutePaths.apoteker: [
             GoRoute(
               path: 'edukasi',

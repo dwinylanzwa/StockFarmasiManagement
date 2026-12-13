@@ -8,6 +8,7 @@ import '../models/apotek_draft.dart';
 import '../models/batch.dart';
 import '../models/edukasi_draft.dart';
 import '../models/obat_draft.dart';
+import '../models/konsultasi.dart';
 
 abstract final class Validators {
   static final RegExp _emailRegex =
@@ -79,6 +80,25 @@ abstract final class Validators {
     if (text.length < 10) return 'Isi artikel minimal 10 karakter.';
     if (text.length > EdukasiLimits.isi) {
       return 'Isi artikel maksimal ${EdukasiLimits.isi} karakter.';
+    }
+    return null;
+  }
+
+  static String? topikKonsultasi(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Topik wajib diisi.';
+    if (text.length < 3) return 'Topik minimal 3 karakter.';
+    if (text.length > KonsultasiLimits.topik) {
+      return 'Topik maksimal ${KonsultasiLimits.topik} karakter.';
+    }
+    return null;
+  }
+
+  static String? pesanKonsultasi(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Pesan tidak boleh kosong.';
+    if (text.length > KonsultasiLimits.pesan) {
+      return 'Pesan maksimal ${KonsultasiLimits.pesan} karakter.';
     }
     return null;
   }
