@@ -20,6 +20,7 @@ abstract final class RoutePaths {
   static const String apotekerStok = '/apoteker/stok';
   static const String apotekerKonsultasi = '/apoteker/konsultasi';
   static const String apotekerProfile = '/apoteker/profile';
+  static const String apotekerStokRiwayat = '/apoteker/stok/riwayat';
   static String apotekerStokDetail(String obatId) => '$apotekerStok/$obatId';
 
   // Superadmin

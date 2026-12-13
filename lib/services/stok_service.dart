@@ -2,8 +2,24 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../errors/admin_exception.dart';
 import '../models/ketersediaan.dart';
+import '../models/obat_golongan.dart';
 import '../models/stok_obat.dart';
+import '../models/transaksi_stok.dart';
+
+/// Hasil sebuah perubahan stok: stok baru beserta catatan transaksinya.
+class StokChange {
+  const StokChange({
+    required this.stok,
+    required this.tipe,
+    required this.rincian,
+  });
+
+  final StokObat stok;
+  final TransaksiTipe tipe;
+  final List<BatchMutasi> rincian;
+}
 
 /// Akses data stok di Firestore. UI tidak boleh memakai Firestore langsung.
 class StokService {
@@ -14,6 +30,9 @@ class StokService {
 
   CollectionReference<Map<String, dynamic>> _stok(String apotekId) =>
       _firestore.collection('apotek').doc(apotekId).collection('stok');
+
+  CollectionReference<Map<String, dynamic>> _transaksi(String apotekId) =>
+      _firestore.collection('apotek').doc(apotekId).collection('transaksi');
 
   DocumentReference<Map<String, dynamic>> _ketersediaan(
     String apotekId,
@@ -52,32 +71,92 @@ class StokService {
         );
   }
 
-  /// Membaca stok, menerapkan [change], lalu menulis stok DAN ringkasan
-  /// ketersediaannya dalam satu transaksi. [change] harus fungsi murni
-  /// karena bisa dijalankan ulang jika terjadi konflik.
+  /// Riwayat transaksi apotek, terbaru di atas (maksimal [limit]).
+  /// Dokumen rusak dilewati.
+  Stream<List<TransaksiStok>> watchTransaksi(
+    String apotekId, {
+    int limit = 200,
+  }) {
+    return _transaksi(apotekId)
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .snapshots()
+        .map((snapshot) {
+      final list = <TransaksiStok>[];
+      for (final doc in snapshot.docs) {
+        try {
+          list.add(TransaksiStok.fromFirestore(doc));
+        } on FormatException catch (e) {
+          debugPrint('[StokService] Transaksi dilewati (${doc.id}): $e');
+        }
+      }
+      return list;
+    });
+  }
+
+  /// Membaca stok, menerapkan [change], lalu menulis stok, ringkasan
+  /// ketersediaan, DAN catatan riwayat dalam satu transaksi.
+  ///
+  /// [change] harus fungsi murni karena bisa dijalankan ulang jika terjadi
+  /// konflik. Nama dan golongan obat dibaca di sini dari dokumen `obat`,
+  /// bukan dari UI.
   Future<void> mutate(
     String apotekId,
-    String obatId,
-    StokObat Function(StokObat current) change,
-  ) {
+    String obatId, {
+    required StokChange Function(StokObat current) change,
+    required String oleh,
+    required String olehNama,
+    String alasan = '',
+  }) {
     final stokRef = _stok(apotekId).doc(obatId);
     final ketersediaanRef = _ketersediaan(apotekId, obatId);
+    final obatRef = _firestore.collection('obat').doc(obatId);
+    final transaksiRef = _transaksi(apotekId).doc();
 
     return _firestore.runTransaction<void>((tx) async {
-      final snapshot = await tx.get(stokRef);
-      final current = snapshot.exists
-          ? StokObat.fromFirestore(snapshot)
+      // Semua pembacaan harus sebelum penulisan.
+      final obatSnapshot = await tx.get(obatRef);
+      final obatData = obatSnapshot.data();
+      if (!obatSnapshot.exists || obatData == null) {
+        throw const AdminActionException('Obat tidak ditemukan.');
+      }
+      final obatNama = obatData['nama'] as String? ?? '';
+      final golongan =
+          ObatGolongan.fromValue(obatData['golongan'] as String? ?? '');
+
+      final stokSnapshot = await tx.get(stokRef);
+      final current = stokSnapshot.exists
+          ? StokObat.fromFirestore(stokSnapshot)
           : StokObat(obatId: obatId);
-      final next = change(current);
+
+      final result = change(current);
+
+      final alasanError =
+          TransaksiStok.cekAlasan(golongan, result.tipe, alasan);
+      if (alasanError != null) throw AdminActionException(alasanError);
+
+      final total = result.rincian.fold<int>(0, (sum, r) => sum + r.jumlah);
 
       tx
         ..set(stokRef, {
-          ...next.toMap(),
+          ...result.stok.toMap(),
           'updatedAt': FieldValue.serverTimestamp(),
         })
         ..set(ketersediaanRef, {
-          ...Ketersediaan.fromStok(apotekId, next).toMap(),
+          ...Ketersediaan.fromStok(apotekId, result.stok).toMap(),
           'updatedAt': FieldValue.serverTimestamp(),
+        })
+        ..set(transaksiRef, {
+          'obatId': obatId,
+          'obatNama': obatNama,
+          'golongan': golongan.value,
+          'tipe': result.tipe.value,
+          'jumlah': total,
+          'rincian': result.rincian.map((r) => r.toMap()).toList(),
+          'alasan': alasan.trim(),
+          'oleh': oleh,
+          'olehNama': olehNama,
+          'createdAt': FieldValue.serverTimestamp(),
         });
     });
   }

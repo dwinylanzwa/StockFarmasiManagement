@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../errors/admin_exception.dart';
+import '../models/batch.dart';
 import '../providers/stok_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/validators.dart';
@@ -17,10 +18,15 @@ Future<void> showIssueStockDialog(
   BuildContext context, {
   required String obatId,
   required int tersedia,
+  required bool wajibAlasan,
 }) {
   return showDialog<void>(
     context: context,
-    builder: (_) => _IssueStockDialog(obatId: obatId, tersedia: tersedia),
+    builder: (_) => _IssueStockDialog(
+      obatId: obatId,
+      tersedia: tersedia,
+      wajibAlasan: wajibAlasan,
+    ),
   );
 }
 
@@ -37,6 +43,7 @@ class _BatchFormDialogState extends ConsumerState<_BatchFormDialog> {
   final _formKey = GlobalKey<FormState>();
   final _lotController = TextEditingController();
   final _jumlahController = TextEditingController();
+  final _keteranganController = TextEditingController();
 
   DateTime? _tanggal;
   bool _saving = false;
@@ -47,6 +54,7 @@ class _BatchFormDialogState extends ConsumerState<_BatchFormDialog> {
   void dispose() {
     _lotController.dispose();
     _jumlahController.dispose();
+    _keteranganController.dispose();
     super.dispose();
   }
 
@@ -89,6 +97,7 @@ class _BatchFormDialogState extends ConsumerState<_BatchFormDialog> {
             nomorLot: _lotController.text,
             kedaluwarsa: tanggal,
             jumlah: int.parse(_jumlahController.text.trim()),
+            keterangan: _keteranganController.text,
           );
       navigator.pop();
       messenger.showSnackBar(
@@ -132,6 +141,17 @@ class _BatchFormDialogState extends ConsumerState<_BatchFormDialog> {
                 textInputAction: TextInputAction.done,
                 validator: Validators.jumlahStok,
                 decoration: const InputDecoration(labelText: 'Jumlah *'),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _keteranganController,
+                enabled: !_saving,
+                textInputAction: TextInputAction.done,
+                validator: Validators.alasanStok(wajib: false),
+                decoration: const InputDecoration(
+                  labelText: 'Keterangan (opsional)',
+                  hintText: 'Contoh: pembelian dari PBF',
+                ),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -179,10 +199,15 @@ class _BatchFormDialogState extends ConsumerState<_BatchFormDialog> {
 }
 
 class _IssueStockDialog extends ConsumerStatefulWidget {
-  const _IssueStockDialog({required this.obatId, required this.tersedia});
+  const _IssueStockDialog({
+    required this.obatId,
+    required this.tersedia,
+    required this.wajibAlasan,
+  });
 
   final String obatId;
   final int tersedia;
+  final bool wajibAlasan;
 
   @override
   ConsumerState<_IssueStockDialog> createState() => _IssueStockDialogState();
@@ -191,6 +216,7 @@ class _IssueStockDialog extends ConsumerStatefulWidget {
 class _IssueStockDialogState extends ConsumerState<_IssueStockDialog> {
   final _formKey = GlobalKey<FormState>();
   final _jumlahController = TextEditingController();
+  final _alasanController = TextEditingController();
 
   bool _saving = false;
   String? _error;
@@ -198,6 +224,7 @@ class _IssueStockDialogState extends ConsumerState<_IssueStockDialog> {
   @override
   void dispose() {
     _jumlahController.dispose();
+    _alasanController.dispose();
     super.dispose();
   }
 
@@ -217,6 +244,7 @@ class _IssueStockDialogState extends ConsumerState<_IssueStockDialog> {
       await ref.read(stokControllerProvider).keluarkan(
             obatId: widget.obatId,
             jumlah: int.parse(_jumlahController.text.trim()),
+            alasan: _alasanController.text,
           );
       navigator.pop();
       messenger.showSnackBar(
@@ -252,10 +280,25 @@ class _IssueStockDialogState extends ConsumerState<_IssueStockDialog> {
               enabled: !_saving,
               autofocus: true,
               keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
+              textInputAction: TextInputAction.next,
               validator: Validators.jumlahStok,
-              onFieldSubmitted: (_) => _submit(),
               decoration: const InputDecoration(labelText: 'Jumlah keluar *'),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _alasanController,
+              enabled: !_saving,
+              textInputAction: TextInputAction.done,
+              validator: Validators.alasanStok(wajib: widget.wajibAlasan),
+              onFieldSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: widget.wajibAlasan
+                    ? 'Alasan / nomor resep *'
+                    : 'Alasan (opsional)',
+                helperText: widget.wajibAlasan
+                    ? 'Wajib untuk narkotika dan psikotropika'
+                    : null,
+              ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -279,6 +322,82 @@ class _IssueStockDialogState extends ConsumerState<_IssueStockDialog> {
                 )
               : const Text('Keluarkan'),
         ),
+      ],
+    );
+  }
+}
+
+/// Meminta alasan penghapusan. Mengembalikan alasan, atau `null` jika
+/// dibatalkan.
+Future<String?> showDeleteBatchDialog(BuildContext context, Batch batch) {
+  return showDialog<String>(
+    context: context,
+    builder: (_) => _DeleteBatchDialog(batch: batch),
+  );
+}
+
+class _DeleteBatchDialog extends StatefulWidget {
+  const _DeleteBatchDialog({required this.batch});
+
+  final Batch batch;
+
+  @override
+  State<_DeleteBatchDialog> createState() => _DeleteBatchDialogState();
+}
+
+class _DeleteBatchDialogState extends State<_DeleteBatchDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _alasanController = TextEditingController();
+
+  @override
+  void dispose() {
+    _alasanController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(_alasanController.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final batch = widget.batch;
+
+    return AlertDialog(
+      title: const Text('Hapus batch?'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Batch ${batch.nomorLot} (${batch.jumlah} unit) akan dihapus '
+              'dari stok dan dicatat di riwayat. Tindakan ini tidak dapat '
+              'dibatalkan.',
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _alasanController,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              validator: Validators.alasanStok(wajib: true),
+              onFieldSubmitted: (_) => _submit(),
+              decoration: const InputDecoration(
+                labelText: 'Alasan penghapusan *',
+                hintText: 'Contoh: kedaluwarsa, dimusnahkan',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        TextButton(onPressed: _submit, child: const Text('Hapus')),
       ],
     );
   }

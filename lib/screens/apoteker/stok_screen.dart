@@ -35,6 +35,11 @@ class StokScreen extends ConsumerWidget {
         title: const Text('Stok'),
         actions: [
           IconButton(
+            tooltip: 'Riwayat transaksi',
+            icon: const Icon(Icons.history),
+            onPressed: () => context.go(RoutePaths.apotekerStokRiwayat),
+          ),
+          IconButton(
             tooltip: 'Sinkronkan ketersediaan untuk Pengguna',
             icon: const Icon(Icons.sync),
             onPressed:

@@ -9,6 +9,7 @@ import '../models/batch.dart';
 import '../models/edukasi_draft.dart';
 import '../models/obat_draft.dart';
 import '../models/konsultasi.dart';
+import '../models/transaksi_stok.dart';
 
 abstract final class Validators {
   static final RegExp _emailRegex =
@@ -52,6 +53,21 @@ abstract final class Validators {
     if (number <= 0) return 'Jumlah harus lebih dari 0.';
     if (number > StokConfig.maxJumlah) return 'Jumlah terlalu besar.';
     return null;
+  }
+
+  /// Validator alasan/keterangan transaksi stok.
+  static String? Function(String?) alasanStok({required bool wajib}) {
+    return (value) {
+      final text = value?.trim() ?? '';
+      if (wajib && text.length < TransaksiLimits.alasanMin) {
+        return 'Alasan wajib diisi (minimal ${TransaksiLimits.alasanMin} '
+            'karakter).';
+      }
+      if (text.length > TransaksiLimits.alasan) {
+        return 'Maksimal ${TransaksiLimits.alasan} karakter.';
+      }
+      return null;
+    };
   }
 
   static String? alamatApotek(String? value) {

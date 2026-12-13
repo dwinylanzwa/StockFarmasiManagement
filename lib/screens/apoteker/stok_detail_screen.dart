@@ -24,50 +24,42 @@ class StokDetailScreen extends ConsumerWidget {
       body: stokAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(child: Text('Gagal memuat stok.')),
-        data: (stok) => _Body(obatId: obatId, stok: stok),
+        data: (stok) => _Body(
+          obatId: obatId,
+          stok: stok,
+          wajibAlasanKeluar: obat?.golongan.isControlled ?? false,
+        ),
       ),
     );
   }
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.obatId, required this.stok});
+  const _Body({
+    required this.obatId,
+    required this.stok,
+    required this.wajibAlasanKeluar,
+  });
 
   final String obatId;
   final StokObat stok;
+  final bool wajibAlasanKeluar;
 
-  Future<void> _confirmDelete(
+   Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
     Batch batch,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Hapus batch?'),
-        content: Text(
-          'Batch ${batch.nomorLot} (${batch.jumlah} unit) akan dihapus dari '
-          'stok. Tindakan ini tidak dapat dibatalkan.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
-    );
-    if (!(confirmed ?? false) || !context.mounted) return;
+    final alasan = await showDeleteBatchDialog(context, batch);
+    if (alasan == null || !context.mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref
-          .read(stokControllerProvider)
-          .hapusBatch(obatId: obatId, batchId: batch.id);
+      await ref.read(stokControllerProvider).hapusBatch(
+            obatId: obatId,
+            batchId: batch.id,
+            alasan: alasan,
+          );
       messenger.showSnackBar(const SnackBar(content: Text('Batch dihapus.')));
     } on AdminActionException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -121,6 +113,7 @@ class _Body extends ConsumerWidget {
                           context,
                           obatId: obatId,
                           tersedia: tersedia,
+                          wajibAlasan: wajibAlasanKeluar,
                         ),
                 icon: const Icon(Icons.outbox_outlined),
                 label: const Text('Keluarkan'),

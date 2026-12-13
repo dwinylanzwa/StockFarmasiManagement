@@ -14,6 +14,7 @@ import '../screens/apoteker/obat_screen.dart';
 import '../screens/apoteker/profile_screen.dart';
 import '../screens/apoteker/stok_detail_screen.dart';
 import '../screens/apoteker/stok_screen.dart';
+import '../screens/apoteker/riwayat_stok_screen.dart';
 import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
@@ -164,6 +165,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ],
           RoutePaths.apotekerStok: [
+            GoRoute(
+              path: 'riwayat',
+              builder: (_, _) => const RiwayatStokScreen(),
+            ),
             GoRoute(
               path: ':obatId',
               builder: (_, state) =>

@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 
 import '../errors/admin_exception.dart';
 import 'batch.dart';
+import 'transaksi_stok.dart';
 
 /// Stok satu obat di satu apotek (Firestore: `apotek/{id}/stok/{obatId}`).
 ///
@@ -85,7 +86,15 @@ class StokObat extends Equatable {
 
   /// Mengeluarkan [jumlah] unit dengan aturan FEFO. Batch kedaluwarsa
   /// dilewati. Batch yang habis dihapus dari daftar.
-  StokObat issueFefo(int jumlah, DateTime now) {
+  StokObat issueFefo(int jumlah, DateTime now) =>
+      issueFefoDetailed(jumlah, now).stok;
+
+  /// Seperti [issueFefo], tetapi juga mengembalikan rincian batch mana
+  /// yang berkurang dan berapa banyak (untuk riwayat transaksi).
+  ({StokObat stok, List<BatchMutasi> rincian}) issueFefoDetailed(
+    int jumlah,
+    DateTime now,
+  ) {
     if (jumlah <= 0) {
       throw const AdminActionException('Jumlah harus lebih dari 0.');
     }
@@ -98,6 +107,7 @@ class StokObat extends Equatable {
 
     var sisa = jumlah;
     final next = <Batch>[];
+    final rincian = <BatchMutasi>[];
     for (final batch in fefoBatches) {
       if (sisa == 0 || batch.statusAt(now) == BatchStatus.expired) {
         next.add(batch);
@@ -105,10 +115,20 @@ class StokObat extends Equatable {
       }
       final ambil = min(sisa, batch.jumlah);
       sisa -= ambil;
+      rincian.add(
+        BatchMutasi(
+          nomorLot: batch.nomorLot,
+          kedaluwarsa: batch.kedaluwarsa,
+          jumlah: ambil,
+        ),
+      );
       final sisaBatch = batch.jumlah - ambil;
       if (sisaBatch > 0) next.add(batch.copyWith(jumlah: sisaBatch));
     }
-    return StokObat(obatId: obatId, batches: next);
+    return (
+      stok: StokObat(obatId: obatId, batches: next),
+      rincian: rincian,
+    );
   }
 
   /// Map siap tulis (tanpa `updatedAt`, ditambahkan service).
