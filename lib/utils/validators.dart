@@ -7,8 +7,8 @@ library;
 import '../models/apotek_draft.dart';
 import '../models/batch.dart';
 import '../models/edukasi_draft.dart';
-import '../models/obat_draft.dart';
 import '../models/konsultasi.dart';
+import '../models/obat_draft.dart';
 import '../models/transaksi_stok.dart';
 
 abstract final class Validators {

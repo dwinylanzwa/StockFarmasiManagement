@@ -5,6 +5,7 @@ import 'package:halobat/models/batch.dart';
 import 'package:halobat/models/hari.dart';
 import 'package:halobat/models/jadwal_operasional.dart';
 import 'package:halobat/models/ketersediaan.dart';
+import 'package:halobat/models/koordinat.dart';
 import 'package:halobat/models/stok_obat.dart';
 
 // Senin, 30 November 2026, 10.00.
@@ -28,6 +29,21 @@ Apotek _apotek(
     latitude: 3.59,
     longitude: 98.67,
     isActive: aktif,
+    createdAt: DateTime(2024),
+    updatedAt: DateTime(2024),
+  );
+}
+
+Apotek _apotekDi(String id, double lat, double lng, {String? nama}) {
+  return Apotek(
+    id: id,
+    nama: nama ?? 'Apotek $id',
+    alamat: 'Jl. Contoh',
+    telepon: '',
+    jadwal: JadwalOperasional.standar,
+    latitude: lat,
+    longitude: lng,
+    isActive: true,
     createdAt: DateTime(2024),
     updatedAt: DateTime(2024),
   );
@@ -118,6 +134,61 @@ void main() {
       expect(hasil.map((e) => e.apotek.id), ['b', 'a']);
       expect(hasil.first.sedangBuka, isTrue);
       expect(hasil.last.sedangBuka, isFalse);
+    });
+  });
+
+    group('urutan berdasarkan jarak', () {
+    const ada = [SebaranBatch(kedaluwarsa: 20270601, jumlah: 10)];
+    const pengguna = Koordinat(3.5952, 98.6722);
+
+    test('tanpa lokasi, jarak null dan urutan menurut nama', () {
+      final hasil = ApotekPenyedia.gabungkan(
+        apotek: [
+          _apotekDi('a', 3.60, 98.67, nama: 'Zeta'),
+          _apotekDi('b', 3.70, 98.70, nama: 'Alfa'),
+        ],
+        ketersediaan: [_ketersediaan('a', ada), _ketersediaan('b', ada)],
+        now: _now,
+      );
+      expect(hasil.map((e) => e.apotek.id), ['b', 'a']);
+      expect(hasil.every((e) => e.jarakMeter == null), isTrue);
+    });
+
+    test('dengan lokasi, yang terdekat lebih dulu', () {
+      final hasil = ApotekPenyedia.gabungkan(
+        apotek: [
+          _apotekDi('jauh', 3.90, 98.90, nama: 'Alfa'),
+          _apotekDi('dekat', 3.596, 98.673, nama: 'Zeta'),
+        ],
+        ketersediaan: [_ketersediaan('jauh', ada), _ketersediaan('dekat', ada)],
+        now: _now,
+        lokasi: pengguna,
+      );
+      expect(hasil.map((e) => e.apotek.id), ['dekat', 'jauh']);
+      expect(hasil.first.jarakMeter, lessThan(hasil.last.jarakMeter!));
+    });
+
+    test('apotek yang sedang buka tetap didahulukan walau lebih jauh', () {
+      const hanyaMinggu = JadwalOperasional(hari: {Hari.minggu});
+      final dekatTutup = Apotek(
+        id: 'dekat',
+        nama: 'Dekat',
+        alamat: 'Jl. Contoh',
+        telepon: '',
+        jadwal: hanyaMinggu,
+        latitude: 3.596,
+        longitude: 98.673,
+        isActive: true,
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+      );
+      final hasil = ApotekPenyedia.gabungkan(
+        apotek: [dekatTutup, _apotekDi('jauh', 3.90, 98.90)],
+        ketersediaan: [_ketersediaan('dekat', ada), _ketersediaan('jauh', ada)],
+        now: _now, // Senin: 'dekat' tutup, 'jauh' buka
+        lokasi: pengguna,
+      );
+      expect(hasil.map((e) => e.apotek.id), ['jauh', 'dekat']);
     });
   });
 }

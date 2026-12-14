@@ -13,11 +13,10 @@ import 'stok_service.dart';
 /// Penegak sebenarnya adalah Firestore Rules.
 class StokController {
   StokController({
-    required StokService stokService,
+    required this._stokService,
     required AppUser? Function() currentUser,
     DateTime Function()? clock,
-  })  : _stokService = stokService,
-        _currentUser = currentUser,
+  })  : _currentUser = currentUser,
         _now = clock ?? DateTime.now;
 
   final StokService _stokService;

@@ -4,13 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/apotek_penyedia.dart';
+import '../models/koordinat.dart';
+import '../models/lokasi_state.dart';
 import '../providers/apotek_provider.dart';
 import '../providers/ketersediaan_provider.dart';
+import '../providers/lokasi_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/map_launcher.dart';
 import 'app_map.dart';
+import 'lokasi_banner.dart';
 
-/// Bagian "Ketersediaan" pada detail obat: peta dan daftar apotek
+/// Bagian "Ketersediaan" pada detail obat: lokasi, peta, dan daftar apotek
 /// penyedia. Dipakai Pengguna.
 class KetersediaanSection extends ConsumerStatefulWidget {
   const KetersediaanSection({
@@ -29,6 +33,7 @@ class KetersediaanSection extends ConsumerStatefulWidget {
 
 class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
   final _mapController = MapController();
+  bool _mapReady = false;
   String? _selectedId;
 
   @override
@@ -37,9 +42,35 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
     super.dispose();
   }
 
+  static Koordinat? _koordinatDari(LokasiState state) =>
+      state is LokasiTersedia ? state.koordinat : null;
+
+  static List<LatLng> _points(List<ApotekPenyedia> items, Koordinat? user) {
+    return [
+      for (final item in items)
+        LatLng(item.apotek.latitude, item.apotek.longitude),
+      if (user != null) LatLng(user.latitude, user.longitude),
+    ];
+  }
+
+  static CameraFit _fitFor(List<LatLng> points) {
+    return CameraFit.bounds(
+      bounds: LatLngBounds.fromPoints(points),
+      padding: const EdgeInsets.all(48),
+      maxZoom: 16,
+    );
+  }
+
+  /// Menyesuaikan kamera setelah lokasi Pengguna didapat.
+  void _fitCamera(Koordinat user) {
+    final items = ref.read(apotekPenyediaProvider(widget.obatId)).valueOrNull;
+    if (!_mapReady || items == null || items.isEmpty) return;
+    _mapController.fitCamera(_fitFor(_points(items, user)));
+  }
+
   void _select(ApotekPenyedia item, {bool moveMap = false}) {
     setState(() => _selectedId = item.apotek.id);
-    if (moveMap) {
+    if (moveMap && _mapReady) {
       _mapController.move(
         LatLng(item.apotek.latitude, item.apotek.longitude),
         AppMapDefaults.pinZoom,
@@ -81,11 +112,25 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
     );
   }
 
-  Widget _buildMap(List<ApotekPenyedia> items) {
-    final points = [
-      for (final item in items)
-        LatLng(item.apotek.latitude, item.apotek.longitude),
-    ];
+  Marker _userMarker(Koordinat user) {
+    final scheme = Theme.of(context).colorScheme;
+    return Marker(
+      point: LatLng(user.latitude, user.longitude),
+      width: 22,
+      height: 22,
+      child: Container(
+        decoration: BoxDecoration(
+          color: scheme.secondary,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black38)],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMap(List<ApotekPenyedia> items, Koordinat? user) {
+    final points = _points(items, user);
 
     return SizedBox(
       height: 260,
@@ -96,15 +141,8 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
           options: MapOptions(
             initialCenter: points.first,
             initialZoom: AppMapDefaults.pinZoom,
-            // Dengan lebih dari satu apotek, zoom disesuaikan agar semua
-            // penanda terlihat.
-            initialCameraFit: points.length > 1
-                ? CameraFit.bounds(
-                    bounds: LatLngBounds.fromPoints(points),
-                    padding: const EdgeInsets.all(48),
-                    maxZoom: 16,
-                  )
-                : null,
+            initialCameraFit: points.length > 1 ? _fitFor(points) : null,
+            onMapReady: () => _mapReady = true,
             interactionOptions: const InteractionOptions(
               flags: InteractiveFlag.drag |
                   InteractiveFlag.pinchZoom |
@@ -113,7 +151,13 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
           ),
           children: [
             const OsmTileLayer(),
-            MarkerLayer(markers: [for (final item in items) _marker(item)]),
+            // Posisi Pengguna digambar lebih dulu agar pin apotek di atasnya.
+            MarkerLayer(
+              markers: [
+                if (user != null) _userMarker(user),
+                for (final item in items) _marker(item),
+              ],
+            ),
             const OsmAttribution(),
           ],
         ),
@@ -125,6 +169,12 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final async = ref.watch(apotekPenyediaProvider(widget.obatId));
+    final user = _koordinatDari(ref.watch(lokasiPenggunaProvider));
+
+    ref.listen<LokasiState>(lokasiPenggunaProvider, (_, next) {
+      final koordinat = _koordinatDari(next);
+      if (koordinat != null) _fitCamera(koordinat);
+    });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,10 +215,15 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMap(items),
+                const LokasiBanner(),
+                const SizedBox(height: 12),
+                _buildMap(items, user),
                 const SizedBox(height: 4),
                 Text(
-                  'Pin berwarna: sedang buka. Pin abu-abu: tutup.',
+                  user == null
+                      ? 'Pin berwarna: sedang buka. Pin abu-abu: tutup.'
+                      : 'Pin berwarna: sedang buka. Pin abu-abu: tutup. '
+                          'Titik berwarna: lokasi Anda.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -238,6 +293,7 @@ class _ApotekCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final apotek = item.apotek;
     final exp = item.kedaluwarsaTerdekat;
+    final jarak = item.jarakMeter;
 
     return Card(
       color: selected ? scheme.secondaryContainer : null,
@@ -260,6 +316,11 @@ class _ApotekCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(apotek.alamat),
               const SizedBox(height: 8),
+              if (jarak != null)
+                _InfoRow(
+                  icon: Icons.near_me,
+                  text: '${Formatters.jarak(jarak)} dari Anda (garis lurus)',
+                ),
               _InfoRow(
                 icon: Icons.inventory_2_outlined,
                 text: exp == null

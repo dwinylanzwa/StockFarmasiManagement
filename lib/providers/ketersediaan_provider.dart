@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/apotek_penyedia.dart';
 import '../models/ketersediaan.dart';
+import '../models/lokasi_state.dart';
 import '../services/ketersediaan_service.dart';
 import 'apotek_provider.dart';
+import 'lokasi_provider.dart';
 
 final ketersediaanObatProvider =
     StreamProvider.autoDispose.family<List<Ketersediaan>, String>((ref, obatId) {
@@ -11,10 +13,12 @@ final ketersediaanObatProvider =
 });
 
 /// Apotek aktif yang menyediakan [obatId] saat ini, siap ditampilkan.
+/// Diurutkan menurut jarak jika lokasi Pengguna sudah diketahui.
 final apotekPenyediaProvider = Provider.autoDispose
     .family<AsyncValue<List<ApotekPenyedia>>, String>((ref, obatId) {
   final ketersediaanAsync = ref.watch(ketersediaanObatProvider(obatId));
   final apotekAsync = ref.watch(activeApotekStreamProvider);
+  final lokasiState = ref.watch(lokasiPenggunaProvider);
 
   if (ketersediaanAsync.hasError) {
     return AsyncError(
@@ -38,6 +42,7 @@ final apotekPenyediaProvider = Provider.autoDispose
       apotek: apotek,
       ketersediaan: ketersediaan,
       now: DateTime.now(),
+      lokasi: lokasiState is LokasiTersedia ? lokasiState.koordinat : null,
     ),
   );
 });

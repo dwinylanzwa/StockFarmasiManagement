@@ -13,9 +13,8 @@ import 'konsultasi_service.dart';
 class KonsultasiController {
   KonsultasiController({
     required KonsultasiService konsultasiService,
-    required AppUser? Function() currentUser,
-  })  : _service = konsultasiService,
-        _currentUser = currentUser;
+    required this._currentUser,
+  })  : _service = konsultasiService;
 
   final KonsultasiService _service;
   final AppUser? Function() _currentUser;

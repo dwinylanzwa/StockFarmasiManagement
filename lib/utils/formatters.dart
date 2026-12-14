@@ -16,4 +16,19 @@ abstract final class Formatters {
 
   /// Contoh: `05/03/2026 14.05`.
   static String dateTime(DateTime value) => '${date(value)} ${time(value)}';
+    /// Contoh: `850 m`, `1,2 km`, `8.500 km`.
+  static String jarak(double meter) {
+    final dibulatkan = (meter / 10).round() * 10;
+    if (dibulatkan == 0) return '<10 m';
+    if (dibulatkan < 1000) return '$dibulatkan m';
+
+    final km = meter / 1000;
+    if (km < 100) return '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
+
+    final ribuan = km.round().toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (_) => '.',
+        );
+    return '$ribuan km';
+  }
 }
