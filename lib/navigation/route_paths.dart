@@ -61,6 +61,9 @@ abstract final class RoutePaths {
 
   /// Halaman utama (dashboard) untuk [role].
   static String homeFor(UserRole role) => basePath(role);
+  
+    /// Layar notifikasi untuk [role].
+  static String notifikasiFor(UserRole role) => '${basePath(role)}/notifikasi';
 
   /// Halaman yang hanya masuk akal untuk user yang BELUM login.
   static bool isPublic(String location) =>

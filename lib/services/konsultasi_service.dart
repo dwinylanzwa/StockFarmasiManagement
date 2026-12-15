@@ -108,6 +108,7 @@ class KonsultasiService {
         'apotekerNama': null,
         'topik': topik.trim(),
         'status': KonsultasiStatus.menunggu.value,
+        'lastSenderId': penggunaId,
         'lastMessage': Konsultasi.preview(teks),
         'lastMessageAt': FieldValue.serverTimestamp(),
         'createdAt': FieldValue.serverTimestamp(),
@@ -139,6 +140,7 @@ class KonsultasiService {
         'createdAt': FieldValue.serverTimestamp(),
       })
       ..update(_konsultasi.doc(konsultasiId), {
+        'lastSenderId': senderId,
         'lastMessage': Konsultasi.preview(isi),
         'lastMessageAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),

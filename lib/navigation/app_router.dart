@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/notifikasi_inapp_screen.dart';
 import '../models/auth_state.dart';
 import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
@@ -100,6 +101,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ],
+          RoutePaths.pengguna: [
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiInAppScreen(),
+            ),
+          ],
           RoutePaths.penggunaObat: [
             GoRoute(
               path: ':id',
@@ -151,6 +158,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ],
             ),
+            // ===== BARU: mulai =====
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiInAppScreen(),
+            ),
+            // ===== BARU: selesai =====
           ],
           RoutePaths.apotekerObat: [
             // 'tambah' harus didaftarkan SEBELUM ':id'.

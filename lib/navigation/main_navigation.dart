@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/user_role.dart';
+import '../widgets/notifikasi_tray_host.dart';
 import 'role_navigation.dart';
 
 /// Kerangka halaman dengan [NavigationBar] untuk satu role.
@@ -18,27 +19,29 @@ class MainNavigation extends StatelessWidget {
   final UserRole role;
   final StatefulNavigationShell navigationShell;
 
-  @override
+    @override
   Widget build(BuildContext context) {
     final items = RoleNavigation.itemsFor(role);
 
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // Menekan tab yang sedang aktif kembali ke halaman awal tab itu.
-          initialLocation: index == navigationShell.currentIndex,
+    return NotifikasiTrayHost(
+      child: Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (index) => navigationShell.goBranch(
+            index,
+            // Menekan tab yang sedang aktif kembali ke halaman awal tab itu.
+            initialLocation: index == navigationShell.currentIndex,
+          ),
+          destinations: [
+            for (final item in items)
+              NavigationDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: item.label,
+              ),
+          ],
         ),
-        destinations: [
-          for (final item in items)
-            NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon),
-              label: item.label,
-            ),
-        ],
       ),
     );
   }
