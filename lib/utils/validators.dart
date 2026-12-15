@@ -10,6 +10,7 @@ import '../models/edukasi_draft.dart';
 import '../models/konsultasi.dart';
 import '../models/obat_draft.dart';
 import '../models/transaksi_stok.dart';
+import '../models/stok_obat.dart';
 
 abstract final class Validators {
   static final RegExp _emailRegex =
@@ -165,5 +166,13 @@ abstract final class Validators {
       if (value != original()) return 'Konfirmasi password tidak sama.';
       return null;
     };
+  }
+
+  static String? hargaObat(String? value) {
+    final angka = int.tryParse((value ?? '').trim());
+    if (angka == null) return 'Masukkan angka bulat, tanpa titik atau koma.';
+    if (angka <= 0) return 'Harga harus lebih dari 0.';
+    if (angka > HargaLimits.maks) return 'Harga terlalu besar.';
+    return null;
   }
 }

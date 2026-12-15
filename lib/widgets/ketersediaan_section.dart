@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:go_router/go_router.dart';
 
 import '../models/apotek_penyedia.dart';
+import '../models/keranjang.dart';
 import '../models/koordinat.dart';
 import '../models/lokasi_state.dart';
+import '../navigation/route_paths.dart';
 import '../providers/apotek_provider.dart';
+import '../providers/keranjang_provider.dart';
 import '../providers/ketersediaan_provider.dart';
 import '../providers/lokasi_provider.dart';
 import '../utils/formatters.dart';
@@ -14,17 +18,20 @@ import '../utils/map_launcher.dart';
 import 'app_map.dart';
 import 'lokasi_banner.dart';
 
+
 /// Bagian "Ketersediaan" pada detail obat: lokasi, peta, dan daftar apotek
 /// penyedia. Dipakai Pengguna.
 class KetersediaanSection extends ConsumerStatefulWidget {
   const KetersediaanSection({
     required this.obatId,
     required this.requiresPrescription,
+    required this.obatNama,
     super.key,
   });
 
   final String obatId;
   final bool requiresPrescription;
+  final String obatNama;
 
   @override
   ConsumerState<KetersediaanSection> createState() =>
@@ -230,6 +237,9 @@ class _KetersediaanSectionState extends ConsumerState<KetersediaanSection> {
                 for (final item in items)
                   _ApotekCard(
                     item: item,
+                    obatId: widget.obatId,
+                    obatNama: widget.obatNama,
+                    wajibResep: widget.requiresPrescription,
                     selected: item.apotek.id == _selectedId,
                     onSelect: () => _select(item, moveMap: true),
                     onRoute: () => _openRoute(item),
@@ -274,32 +284,146 @@ class _PrescriptionNote extends StatelessWidget {
   }
 }
 
-class _ApotekCard extends StatelessWidget {
+class _ApotekCard extends ConsumerStatefulWidget {
   const _ApotekCard({
     required this.item,
+    required this.obatId,
+    required this.obatNama,
+    required this.wajibResep,
     required this.selected,
     required this.onSelect,
     required this.onRoute,
   });
 
   final ApotekPenyedia item;
+  final String obatId;
+  final String obatNama;
+  final bool wajibResep;
   final bool selected;
   final VoidCallback onSelect;
   final VoidCallback onRoute;
 
   @override
+  ConsumerState<_ApotekCard> createState() => _ApotekCardState();
+}
+
+class _ApotekCardState extends ConsumerState<_ApotekCard> {
+  int _jumlah = 1;
+
+  bool get _bisaBeli => widget.item.harga > 0 && widget.item.tersedia > 0;
+
+  int get _maks {
+    final stok = widget.item.tersedia;
+    return stok < KeranjangLimits.maksPerItem
+        ? stok
+        : KeranjangLimits.maksPerItem;
+  }
+
+  TambahHasil _coba() {
+    return ref.read(keranjangProvider.notifier).tambah(
+          apotekId: widget.item.apotek.id,
+          apotekNama: widget.item.apotek.nama,
+          obatId: widget.obatId,
+          nama: widget.obatNama,
+          harga: widget.item.harga,
+          wajibResep: widget.wajibResep,
+          jumlah: _jumlah,
+          stokTersedia: widget.item.tersedia,
+        );
+  }
+
+  Future<bool> _konfirmasiGanti(String namaLama) async {
+    final ya = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ganti apotek?'),
+        content: Text(
+          'Keranjang Anda berisi obat dari $namaLama. Satu keranjang hanya '
+          'bisa berisi obat dari satu apotek. Kosongkan keranjang dan '
+          'lanjutkan?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Kosongkan dan lanjut'),
+          ),
+        ],
+      ),
+    );
+    return ya ?? false;
+  }
+
+  Future<void> _tambah({required bool langsung}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+
+    var hasil = _coba();
+    if (hasil == TambahHasil.apotekBerbeda) {
+      final namaLama = ref.read(keranjangProvider).apotekNama;
+      if (!await _konfirmasiGanti(namaLama) || !mounted) return;
+      ref.read(keranjangProvider.notifier).kosongkan();
+      hasil = _coba();
+    }
+
+    switch (hasil) {
+      case TambahHasil.tidakTersedia:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Stok habis atau harga belum ditetapkan.'),
+          ),
+        );
+      case TambahHasil.penuh:
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Keranjang sudah penuh.')),
+        );
+      case TambahHasil.apotekBerbeda:
+        break;
+      case TambahHasil.berhasil || TambahHasil.dibatasi:
+        if (langsung) {
+          router.go(RoutePaths.penggunaKeranjang);
+          return;
+        }
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                hasil == TambahHasil.dibatasi
+                    ? 'Jumlah disesuaikan dengan stok yang tersedia.'
+                    : 'Ditambahkan ke keranjang.',
+              ),
+              action: SnackBarAction(
+                label: 'Lihat',
+                onPressed: () => router.go(RoutePaths.penggunaKeranjang),
+              ),
+            ),
+          );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final item = widget.item;
     final apotek = item.apotek;
     final exp = item.kedaluwarsaTerdekat;
     final jarak = item.jarakMeter;
 
+    // Stok bisa berubah realtime saat kartu ini terbuka.
+    final jumlah = !_bisaBeli
+        ? 1
+        : (_jumlah > _maks ? _maks : (_jumlah < 1 ? 1 : _jumlah));
+
     return Card(
-      color: selected ? scheme.secondaryContainer : null,
+      color: widget.selected ? scheme.secondaryContainer : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: onSelect,
+        onTap: widget.onSelect,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -324,27 +448,97 @@ class _ApotekCard extends StatelessWidget {
               _InfoRow(
                 icon: Icons.inventory_2_outlined,
                 text: exp == null
-                    ? 'Tersedia ${item.tersedia} unit'
-                    : 'Tersedia ${item.tersedia} unit • kedaluwarsa terdekat '
-                        '${Formatters.date(exp)}',
+                    ? 'Stok tersedia ${item.tersedia} unit'
+                    : 'Stok tersedia ${item.tersedia} unit • kedaluwarsa '
+                        'terdekat ${Formatters.date(exp)}',
               ),
               _InfoRow(icon: Icons.schedule, text: apotek.jadwal.ringkas),
               if (apotek.telepon.isNotEmpty)
                 _InfoRow(icon: Icons.phone_outlined, text: apotek.telepon),
+              const Divider(height: 24),
+              Text(
+                item.harga > 0
+                    ? '${Formatters.rupiah(item.harga)} / unit'
+                    : 'Harga belum ditetapkan',
+                style: theme.textTheme.titleMedium,
+              ),
+              if (_bisaBeli) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    IconButton.outlined(
+                      tooltip: 'Kurangi',
+                      icon: const Icon(Icons.remove),
+                      onPressed: jumlah > 1
+                          ? () => setState(() => _jumlah = jumlah - 1)
+                          : null,
+                    ),
+                    SizedBox(
+                      width: 48,
+                      child: Text(
+                        '$jumlah',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    IconButton.outlined(
+                      tooltip: 'Tambah',
+                      icon: const Icon(Icons.add),
+                      onPressed: jumlah < _maks
+                          ? () => setState(() => _jumlah = jumlah + 1)
+                          : null,
+                    ),
+                    const Spacer(),
+                    Text(
+                      Formatters.rupiah(item.harga * jumlah),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: onSelect,
-                      icon: const Icon(Icons.map_outlined),
-                      label: const Text('Lihat di peta'),
+                      onPressed: _bisaBeli
+                          ? () {
+                              setState(() => _jumlah = jumlah);
+                              _tambah(langsung: false);
+                            }
+                          : null,
+                      icon: const Icon(Icons.add_shopping_cart),
+                      label: const Text('Keranjang'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: onRoute,
+                    child: FilledButton.icon(
+                      onPressed: _bisaBeli
+                          ? () {
+                              setState(() => _jumlah = jumlah);
+                              _tambah(langsung: true);
+                            }
+                          : null,
+                      icon: const Icon(Icons.shopping_bag_outlined),
+                      label: const Text('Beli Sekarang'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: widget.onSelect,
+                      icon: const Icon(Icons.map_outlined),
+                      label: const Text('Lihat di peta'),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: widget.onRoute,
                       icon: const Icon(Icons.directions),
                       label: const Text('Buka rute'),
                     ),

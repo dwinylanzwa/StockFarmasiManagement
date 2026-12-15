@@ -11,15 +11,19 @@ class ApotekPenyedia {
     required this.sedangBuka,
     this.kedaluwarsaTerdekat,
     this.jarakMeter,
+    this.harga = 0,
   });
 
   final Apotek apotek;
   final int tersedia;
   final bool sedangBuka;
   final DateTime? kedaluwarsaTerdekat;
+  
 
   /// Jarak garis lurus dari lokasi Pengguna; `null` jika lokasi belum ada.
   final double? jarakMeter;
+  /// Harga jual per unit (rupiah). 0 berarti belum ditetapkan.
+  final int harga;
 
   /// Menggabungkan daftar apotek dan ketersediaan satu obat.
   ///
@@ -49,6 +53,7 @@ class ApotekPenyedia {
           tersedia: jumlah,
           sedangBuka: a.jadwal.bukaPada(now),
           kedaluwarsaTerdekat: item.kedaluwarsaTerdekat(now),
+          harga: item.harga,
           jarakMeter: lokasi == null
               ? null
               : Geo.jarakMeter(lokasi, Koordinat(a.latitude, a.longitude)),

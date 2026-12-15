@@ -15,6 +15,7 @@ abstract final class RoutePaths {
   static const String penggunaEdukasi = '/pengguna/edukasi';
   static const String penggunaKonsultasi = '/pengguna/konsultasi';
   static const String penggunaProfile = '/pengguna/profile';
+  static const String penggunaKeranjang = '/pengguna/obat/keranjang';
 
   // Apoteker
   static const String apoteker = '/apoteker';

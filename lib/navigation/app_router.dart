@@ -21,6 +21,7 @@ import '../screens/not_found_page.dart';
 import '../screens/notifikasi_screen.dart';
 import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
+import '../screens/pengguna/keranjang_screen.dart';
 import '../screens/pengguna/konsultasi_baru_screen.dart';
 import '../screens/pengguna/konsultasi_screen.dart';
 import '../screens/pengguna/obat_detail_screen.dart';
@@ -109,6 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ],
           RoutePaths.penggunaObat: [
             GoRoute(
+              path: 'keranjang',
+              builder: (_, _) => const KeranjangScreen(),
+            ),
+            GoRoute(
               path: ':id',
               builder: (_, state) =>
                   ObatDetailScreen(obatId: state.pathParameters['id']!),
@@ -156,11 +161,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (_, state) =>
                       EdukasiFormScreen(edukasiId: state.pathParameters['id']),
                 ),
-                GoRoute(
-                  path: 'notifikasi',
-                  builder: (_, _) => const NotifikasiScreen(),
-                ),
               ],
+            ),
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiScreen(),
             ),
           ],
           RoutePaths.apotekerObat: [

@@ -161,6 +161,32 @@ class StokService {
     });
   }
 
+    /// Mengatur harga jual satu obat di apotek ini. Menulis stok dan ringkasan
+  /// ketersediaan dalam satu transaksi. Tidak membuat catatan riwayat
+  /// karena jumlah stok tidak berubah.
+  Future<void> aturHarga(String apotekId, String obatId, int harga) {
+    final stokRef = _stok(apotekId).doc(obatId);
+    final ketersediaanRef = _ketersediaan(apotekId, obatId);
+
+    return _firestore.runTransaction<void>((tx) async {
+      final snapshot = await tx.get(stokRef);
+      final current = snapshot.exists
+          ? StokObat.fromFirestore(snapshot)
+          : StokObat(obatId: obatId);
+      final next = current.withHarga(harga);
+
+      tx
+        ..set(stokRef, {
+          ...next.toMap(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        ..set(ketersediaanRef, {
+          ...Ketersediaan.fromStok(apotekId, next).toMap(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+    });
+  }
+
   /// Membuat ulang ringkasan ketersediaan dari seluruh stok apotek.
   /// Dipakai untuk stok yang dibuat sebelum fitur ketersediaan ada.
   /// Mengembalikan jumlah obat yang disinkronkan.

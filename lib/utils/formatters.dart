@@ -31,4 +31,13 @@ abstract final class Formatters {
         );
     return '$ribuan km';
   }
+
+  /// Contoh: `Rp 12.500`.
+  static String rupiah(int nilai) {
+    final digits = nilai.abs().toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (_) => '.',
+        );
+    return '${nilai < 0 ? '-' : ''}Rp $digits';
+  }
 }

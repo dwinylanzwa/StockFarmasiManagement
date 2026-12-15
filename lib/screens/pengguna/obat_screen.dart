@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../navigation/route_paths.dart';
 import '../../providers/obat_provider.dart';
 import '../../widgets/obat_browser.dart';
+import '../../widgets/keranjang_button.dart';
 
 class PenggunaObatScreen extends ConsumerWidget {
   const PenggunaObatScreen({super.key});
@@ -12,7 +13,10 @@ class PenggunaObatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Obat')),
+      appBar: AppBar(
+        title: const Text('Obat'),
+        actions: const [KeranjangButton()],
+      ),
       body: ObatBrowser(
         obatAsync: ref.watch(activeObatStreamProvider),
         onRetry: () => ref.invalidate(activeObatStreamProvider),

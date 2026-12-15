@@ -87,6 +87,7 @@ class NotifikasiLokalService {
           r.waktu.month,
           r.waktu.day,
           r.waktu.hour,
+          r.waktu.minute,
         ),
         const NotificationDetails(android: _android),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

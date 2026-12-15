@@ -77,5 +77,16 @@ abstract final class StokJadwal {
 
     hasil.sort((a, b) => a.waktu.compareTo(b.waktu));
     return hasil.take(maks).toList();
+        // SEMENTARA, hanya untuk uji. Hapus setelah selesai.
+    hasil.add(
+      RencanaNotifikasi(
+        id: 999000001,
+        waktu: now.add(const Duration(minutes: 2)),
+        judul: 'Uji alarm stok',
+        isi: 'Jika ini muncul, alarm terjadwal berfungsi.',
+        rute: '/apoteker/stok',
+      ),
+    );
+    return hasil.take(maks).toList();
   }
 }

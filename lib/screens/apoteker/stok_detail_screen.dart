@@ -8,6 +8,7 @@ import '../../providers/obat_provider.dart';
 import '../../providers/stok_provider.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/stok_dialogs.dart';
+import '../../widgets/harga_dialog.dart';
 
 class StokDetailScreen extends ConsumerWidget {
   const StokDetailScreen({required this.obatId, super.key});
@@ -95,6 +96,8 @@ class _Body extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
+        _HargaCard(obatId: obatId, harga: stok.harga),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -179,6 +182,36 @@ class _BatchTile extends StatelessWidget {
           tooltip: 'Hapus batch',
           icon: const Icon(Icons.delete_outline),
           onPressed: onDelete,
+        ),
+      ),
+    );
+  }
+}
+
+class _HargaCard extends StatelessWidget {
+  const _HargaCard({required this.obatId, required this.harga});
+
+  final String obatId;
+  final int harga;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.sell_outlined),
+        title: const Text('Harga jual'),
+        subtitle: Text(
+          harga > 0
+              ? Formatters.rupiah(harga)
+              : 'Belum ditetapkan. Obat belum bisa dibeli Pengguna.',
+        ),
+        trailing: TextButton(
+          onPressed: () => showHargaDialog(
+            context,
+            obatId: obatId,
+            hargaSaatIni: harga,
+          ),
+          child: Text(harga > 0 ? 'Ubah' : 'Atur'),
         ),
       ),
     );

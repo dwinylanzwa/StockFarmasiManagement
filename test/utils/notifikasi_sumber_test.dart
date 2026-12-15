@@ -101,13 +101,13 @@ void main() {
     });
 
     test('ringkasan stok hanya muncul jika ada masalah', () {
-      final aman = StokObat(
+      const aman = StokObat(
         obatId: 'o1',
         batches: const [
           Batch(id: 'a', nomorLot: 'A', kedaluwarsa: 20280101, jumlah: 50),
         ],
       );
-      final bermasalah = StokObat(
+      const bermasalah = StokObat(
         obatId: 'o2',
         batches: const [
           Batch(id: 'b', nomorLot: 'B', kedaluwarsa: 20261101, jumlah: 50),
