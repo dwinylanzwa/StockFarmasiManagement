@@ -21,7 +21,6 @@ import '../screens/apoteker/pesanan_masuk_screen.dart';
 import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
-import '../screens/notifikasi_screen.dart';
 import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
 import '../screens/pengguna/keranjang_screen.dart';
@@ -92,10 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
         subRoutes: {
           RoutePaths.pengguna: [
-            GoRoute(
-              path: 'notifikasi',
-              builder: (_, _) => const NotifikasiScreen(),
-            ),
+            
             GoRoute(
               path: 'pesanan',
               builder: (_, _) => const PesananSayaScreen(),
@@ -244,12 +240,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           SuperadminProfileScreen(),
         ],
         subRoutes: {
-          RoutePaths.superadmin: [
-            GoRoute(
-              path: 'notifikasi',
-              builder: (_, _) => const NotifikasiScreen(),
-            ),
-          ],
+          
           RoutePaths.superadminSettings: [
             GoRoute(
               path: 'apotek',

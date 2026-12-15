@@ -12,10 +12,18 @@ import '../providers/notifikasi_inapp_provider.dart';
 class NotifikasiInAppScreen extends ConsumerWidget {
   const NotifikasiInAppScreen({super.key});
 
-  static String _tujuan(UserRole role, String konsultasiId) {
+  static String _tujuan(NotifikasiItem item, UserRole role) {
+    if (item.jenis == NotifikasiJenis.artikelBaru) {
+      return '${RoutePaths.penggunaEdukasi}/${item.artikelId}';
+    }
+
     return switch (role) {
-      UserRole.pengguna => RoutePaths.penggunaKonsultasiDetail(konsultasiId),
-      UserRole.apoteker => RoutePaths.apotekerKonsultasiDetail(konsultasiId),
+      UserRole.pengguna => RoutePaths.penggunaKonsultasiDetail(
+        item.konsultasiId,
+      ),
+      UserRole.apoteker => RoutePaths.apotekerKonsultasiDetail(
+        item.konsultasiId,
+      ),
       UserRole.superadmin => RoutePaths.superadmin,
     };
   }
@@ -25,6 +33,7 @@ class NotifikasiInAppScreen extends ConsumerWidget {
       NotifikasiJenis.pesanBaru => Icons.chat_bubble_outline,
       NotifikasiJenis.konsultasiBaru => Icons.mark_unread_chat_alt_outlined,
       NotifikasiJenis.konsultasiDiambil => Icons.how_to_reg_outlined,
+      NotifikasiJenis.artikelBaru => Icons.article_outlined,
     };
   }
 
@@ -98,11 +107,12 @@ class NotifikasiInAppScreen extends ConsumerWidget {
                     ],
                   ),
                   onTap: () {
-                    ref
-                        .read(notifikasiDibacaProvider.notifier)
-                        .tandaiDibaca([item.key]);
+                    ref.read(notifikasiDibacaProvider.notifier).tandaiDibaca([
+                      item.key,
+                    ]);
+
                     if (me != null) {
-                      context.go(_tujuan(me.role, item.konsultasiId));
+                      context.go(_tujuan(item, me.role));
                     }
                   },
                 );

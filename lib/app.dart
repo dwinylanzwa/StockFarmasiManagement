@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'navigation/app_router.dart';
 import 'theme/app_theme.dart';
-import 'widgets/notifikasi_host.dart';
+
 
 /// Root widget. Navigasi sepenuhnya dikendalikan GoRouter.
 class HalObatApp extends ConsumerWidget {
@@ -18,8 +18,7 @@ class HalObatApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          NotifikasiHost(child: child ?? const SizedBox.shrink()),
+      
     );
   }
 }
