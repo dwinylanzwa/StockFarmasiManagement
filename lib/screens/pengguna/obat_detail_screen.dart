@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/obat_provider.dart';
-import '../../widgets/obat_detail_view.dart';
 import '../../widgets/keranjang_button.dart';
+import '../../widgets/obat_detail_view.dart';
 
 class ObatDetailScreen extends ConsumerWidget {
   const ObatDetailScreen({required this.obatId, super.key});

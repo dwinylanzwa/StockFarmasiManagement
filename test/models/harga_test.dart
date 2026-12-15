@@ -16,8 +16,8 @@ void main() {
   final now = DateTime(2026, 12, 15);
 
   test('harga ikut terbawa saat stok berubah', () {
-    final batchBaru =
-        const Batch(id: 'b', nomorLot: 'B', kedaluwarsa: 20280201, jumlah: 5);
+    const batchBaru =
+        Batch(id: 'b', nomorLot: 'B', kedaluwarsa: 20280201, jumlah: 5);
     expect(stok.withBatch(batchBaru).harga, 5000);
     expect(stok.withoutBatch('a').harga, 5000);
     expect(stok.issueFefo(3, now).harga, 5000);

@@ -101,7 +101,10 @@ class KeranjangScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                _BottomBar(total: keranjang.subtotal),
+                _BottomBar(
+                  total: keranjang.subtotal,
+                  adaResep: keranjang.adaWajibResep,
+                ),
               ],
             ),
     );
@@ -265,9 +268,10 @@ ref.listen<AsyncValue<Ketersediaan?>>(
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.total});
+  const _BottomBar({required this.total, required this.adaResep});
 
   final int total;
+  final bool adaResep;
 
   @override
   Widget build(BuildContext context) {
@@ -296,10 +300,15 @@ class _BottomBar extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              // Diaktifkan di Tahap 7B (resep, alamat, pembayaran).
-              const FilledButton(
-                onPressed: null,
-                child: Text('Lanjut ke Checkout (Tahap 7B)'),
+              FilledButton(
+                onPressed: () => context.go(
+                  adaResep
+                      ? RoutePaths.penggunaResep
+                      : RoutePaths.penggunaCheckout,
+                ),
+                child: Text(
+                  adaResep ? 'Lanjut: Unggah Resep' : 'Lanjut ke Checkout',
+                ),
               ),
             ],
           ),

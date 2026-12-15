@@ -52,6 +52,19 @@ abstract final class RoutePaths {
       '/superadmin/settings/apotek/tambah';
   static String superadminApotekDetail(String id) => '$superadminApotek/$id';
 
+  // kelola pesanan
+  static const String penggunaResep = '/pengguna/obat/resep';
+  static const String penggunaCheckout = '/pengguna/obat/checkout';
+  static const String penggunaPembayaran = '/pengguna/obat/pembayaran';
+  static const String penggunaPesanan = '/pengguna/pesanan';
+  static String penggunaPesananDetail(String id) => '$penggunaPesanan/$id';
+
+  static const String apotekerPesanan = '/apoteker/pesanan';
+  static String apotekerPesananDetail(String id) => '$apotekerPesanan/$id';
+
+  static String pembayaranDi(String pesananId) =>
+      '$penggunaPembayaran/$pesananId';
+
   /// Path induk (area) milik sebuah [role].
   ///
   /// `switch` ini exhaustive: menambah role baru di [UserRole] akan

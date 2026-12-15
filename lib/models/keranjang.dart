@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 abstract final class KeranjangLimits {
   static const int maksPerItem = 99;
-  static const int maksItem = 30;
+  static const int maksItem = 8;
 }
 
 /// Satu baris di keranjang. [harga] adalah salinan saat ditambahkan dan

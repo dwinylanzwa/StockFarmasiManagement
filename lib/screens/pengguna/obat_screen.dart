@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../navigation/route_paths.dart';
 import '../../providers/obat_provider.dart';
-import '../../widgets/obat_browser.dart';
 import '../../widgets/keranjang_button.dart';
+import '../../widgets/obat_browser.dart';
 
 class PenggunaObatScreen extends ConsumerWidget {
   const PenggunaObatScreen({super.key});

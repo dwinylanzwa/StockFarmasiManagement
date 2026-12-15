@@ -6,6 +6,7 @@ import '../../navigation/route_paths.dart';
 import '../../providers/current_user_provider.dart';
 import '../../widgets/my_apotek_card.dart';
 import '../../widgets/notifikasi_bell.dart';
+import '../../widgets/pesanan_masuk_card.dart';
 import '../../widgets/rbac_debug_panel.dart';
 import '../../widgets/stok_alert_card.dart';
 
@@ -26,6 +27,7 @@ class ApotekerDashboardScreen extends ConsumerWidget {
         children: [
           const MyApotekCard(),
           const StokAlertCard(),
+          const PesananMasukCard(),
           Card(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ListTile(

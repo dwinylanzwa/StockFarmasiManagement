@@ -7,8 +7,8 @@ import '../../models/stok_obat.dart';
 import '../../providers/obat_provider.dart';
 import '../../providers/stok_provider.dart';
 import '../../utils/formatters.dart';
-import '../../widgets/stok_dialogs.dart';
 import '../../widgets/harga_dialog.dart';
+import '../../widgets/stok_dialogs.dart';
 
 class StokDetailScreen extends ConsumerWidget {
   const StokDetailScreen({required this.obatId, super.key});

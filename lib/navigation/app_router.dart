@@ -15,6 +15,8 @@ import '../screens/apoteker/profile_screen.dart';
 import '../screens/apoteker/riwayat_stok_screen.dart';
 import '../screens/apoteker/stok_detail_screen.dart';
 import '../screens/apoteker/stok_screen.dart';
+import '../screens/apoteker/pesanan_apoteker_detail_screen.dart';
+import '../screens/apoteker/pesanan_masuk_screen.dart';
 import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
@@ -28,6 +30,11 @@ import '../screens/pengguna/obat_detail_screen.dart';
 import '../screens/pengguna/obat_screen.dart';
 import '../screens/pengguna/profile_screen.dart';
 import '../screens/pengguna/user_dashboard_screen.dart';
+import '../screens/pengguna/checkout_screen.dart';
+import '../screens/pengguna/pembayaran_screen.dart';
+import '../screens/pengguna/pesanan_saya_screen.dart';
+import '../screens/pengguna/pesanan_tracking_screen.dart';
+import '../screens/pengguna/resep_screen.dart';
 import '../screens/register_page.dart';
 import '../screens/splash_page.dart';
 import '../screens/superadmin/apotek_form_screen.dart';
@@ -94,6 +101,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: 'notifikasi',
               builder: (_, _) => const NotifikasiScreen(),
             ),
+            GoRoute(
+              path: 'pesanan',
+              builder: (_, _) => const PesananSayaScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => PesananTrackingScreen(
+                    pesananId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
           ],
           RoutePaths.penggunaKonsultasi: [
             // 'baru' harus didaftarkan SEBELUM ':id'.
@@ -112,6 +131,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: 'keranjang',
               builder: (_, _) => const KeranjangScreen(),
+            ),
+            GoRoute(
+              path: 'resep',
+              builder: (_, _) => const ResepScreen(),
+            ),
+            GoRoute(
+              path: 'checkout',
+              builder: (_, _) => const CheckoutScreen(),
+            ),
+            GoRoute(
+              path: 'pembayaran/:id',
+              builder: (_, state) =>
+                  PembayaranScreen(pesananId: state.pathParameters['id']!),
             ),
             GoRoute(
               path: ':id',
@@ -147,6 +179,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ],
           RoutePaths.apoteker: [
+            GoRoute(
+              path: 'pesanan',
+              builder: (_, _) => const PesananMasukScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => PesananApotekerDetailScreen(
+                    pesananId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
             GoRoute(
               path: 'edukasi',
               builder: (_, _) => const ApotekerEdukasiScreen(),

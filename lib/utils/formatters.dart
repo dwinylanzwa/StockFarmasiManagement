@@ -40,4 +40,10 @@ abstract final class Formatters {
         );
     return '${nilai < 0 ? '-' : ''}Rp $digits';
   }
+
+  /// Contoh: `#A1B2C3`.
+  static String nomorPesanan(String id) {
+    final pendek = id.length < 6 ? id : id.substring(0, 6);
+    return '#${pendek.toUpperCase()}';
+  }
 }

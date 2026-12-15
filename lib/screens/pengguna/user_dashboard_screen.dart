@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/user_role.dart';
 import '../../widgets/dashboard_welcome.dart';
 import '../../widgets/notifikasi_bell.dart';
+import '../../widgets/pesanan_saya_card.dart';
 
 class UserDashboardScreen extends StatelessWidget {
   const UserDashboardScreen({super.key});
@@ -14,7 +15,12 @@ class UserDashboardScreen extends StatelessWidget {
         title: const Text('Dashboard Pengguna'),
         actions: const [NotifikasiBell()],
       ),
-      body: const DashboardWelcome(role: UserRole.pengguna),
+      body: const Column(
+        children: [
+          PesananSayaCard(),
+          Expanded(child: DashboardWelcome(role: UserRole.pengguna)),
+        ],
+      ),
     );
   }
 }
