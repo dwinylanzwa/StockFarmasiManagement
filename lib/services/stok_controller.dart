@@ -14,10 +14,9 @@ import 'stok_service.dart';
 class StokController {
   StokController({
     required this._stokService,
-    required AppUser? Function() currentUser,
+    required this._currentUser,
     DateTime Function()? clock,
-  })  : _currentUser = currentUser,
-        _now = clock ?? DateTime.now;
+  })  : _now = clock ?? DateTime.now;
 
   final StokService _stokService;
   final AppUser? Function() _currentUser;
@@ -141,6 +140,16 @@ class StokController {
           );
         },
       );
+    });
+  }
+
+  /// Mengatur harga jual obat di apotek Apoteker ini.
+  Future<void> aturHarga({required String obatId, required int harga}) {
+    return _run(() async {
+      final apotekId = _requireApoteker().apotekId;
+      final error = Validators.hargaObat(harga.toString());
+      if (error != null) throw AdminActionException(error);
+      await _stokService.aturHarga(apotekId, obatId, harga);
     });
   }
 

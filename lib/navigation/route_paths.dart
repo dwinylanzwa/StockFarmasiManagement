@@ -6,6 +6,8 @@ abstract final class RoutePaths {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
+    /// Kotak masuk notifikasi milik [role], di bawah tab dashboard-nya.
+  static String notifikasiFor(UserRole role) => '${basePath(role)}/notifikasi';
 
   // Pengguna
   static const String pengguna = '/pengguna';
@@ -13,6 +15,7 @@ abstract final class RoutePaths {
   static const String penggunaEdukasi = '/pengguna/edukasi';
   static const String penggunaKonsultasi = '/pengguna/konsultasi';
   static const String penggunaProfile = '/pengguna/profile';
+  static const String penggunaKeranjang = '/pengguna/obat/keranjang';
 
   // Apoteker
   static const String apoteker = '/apoteker';
@@ -48,6 +51,19 @@ abstract final class RoutePaths {
   static const String superadminApotekTambah =
       '/superadmin/settings/apotek/tambah';
   static String superadminApotekDetail(String id) => '$superadminApotek/$id';
+
+  // kelola pesanan
+  static const String penggunaResep = '/pengguna/obat/resep';
+  static const String penggunaCheckout = '/pengguna/obat/checkout';
+  static const String penggunaPembayaran = '/pengguna/obat/pembayaran';
+  static const String penggunaPesanan = '/pengguna/pesanan';
+  static String penggunaPesananDetail(String id) => '$penggunaPesanan/$id';
+
+  static const String apotekerPesanan = '/apoteker/pesanan';
+  static String apotekerPesananDetail(String id) => '$apotekerPesanan/$id';
+
+  static String pembayaranDi(String pesananId) =>
+      '$penggunaPembayaran/$pesananId';
 
   /// Path induk (area) milik sebuah [role].
   ///

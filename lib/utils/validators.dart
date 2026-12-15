@@ -9,6 +9,7 @@ import '../models/batch.dart';
 import '../models/edukasi_draft.dart';
 import '../models/konsultasi.dart';
 import '../models/obat_draft.dart';
+import '../models/stok_obat.dart';
 import '../models/transaksi_stok.dart';
 
 abstract final class Validators {
@@ -165,5 +166,52 @@ abstract final class Validators {
       if (value != original()) return 'Konfirmasi password tidak sama.';
       return null;
     };
+  }
+
+  static String? hargaObat(String? value) {
+    final angka = int.tryParse((value ?? '').trim());
+    if (angka == null) return 'Masukkan angka bulat, tanpa titik atau koma.';
+    if (angka <= 0) return 'Harga harus lebih dari 0.';
+    if (angka > HargaLimits.maks) return 'Harga terlalu besar.';
+    return null;
+  }
+
+  static String? penerima(String? value) {
+    final v = (value ?? '').trim();
+    if (v.length < 2) return 'Nama penerima minimal 2 karakter.';
+    if (v.length > 80) return 'Nama penerima maksimal 80 karakter.';
+    return null;
+  }
+
+  static String? teleponPesanan(String? value) {
+    final v = (value ?? '').trim();
+    if (!RegExp(r'^(\+62|62|0)\d{8,13}$').hasMatch(v)) {
+      return 'Masukkan nomor telepon yang valid, contoh 081234567890.';
+    }
+    return null;
+  }
+
+  static String? alamatPengiriman(String? value) {
+    final v = (value ?? '').trim();
+    if (v.length < 10) {
+      return 'Tulis alamat selengkapnya (jalan, nomor, kelurahan).';
+    }
+    if (v.length > 300) return 'Alamat maksimal 300 karakter.';
+    return null;
+  }
+
+  static String? catatanPesanan(String? value) {
+    if ((value ?? '').trim().length > 200) {
+      return 'Catatan maksimal 200 karakter.';
+    }
+    return null;
+  }
+
+    /// Alasan pembatalan atau penolakan pesanan.
+  static String? alasanPesanan(String? value) {
+    final v = (value ?? '').trim();
+    if (v.length < 3) return 'Alasan wajib diisi (minimal 3 karakter).';
+    if (v.length > 200) return 'Alasan maksimal 200 karakter.';
+    return null;
   }
 }

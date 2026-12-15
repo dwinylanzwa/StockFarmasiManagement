@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/obat_provider.dart';
+import '../../widgets/keranjang_button.dart';
 import '../../widgets/obat_detail_view.dart';
 
 class ObatDetailScreen extends ConsumerWidget {
@@ -14,7 +15,10 @@ class ObatDetailScreen extends ConsumerWidget {
     final obatAsync = ref.watch(obatByIdProvider(obatId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Obat')),
+      appBar: AppBar(
+        title: const Text('Detail Obat'),
+        actions: const [KeranjangButton()],
+      ),
       body: obatAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         // Termasuk obat nonaktif: Rules menolak baca, jadi tampil sebagai error.

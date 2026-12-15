@@ -43,6 +43,17 @@ android {
     }
 }
 
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        // sourceCompatibility dan targetCompatibility biarkan seperti semula
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
