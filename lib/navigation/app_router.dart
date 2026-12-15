@@ -18,6 +18,7 @@ import '../screens/apoteker/stok_screen.dart';
 import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
+import '../screens/notifikasi_screen.dart';
 import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
 import '../screens/pengguna/konsultasi_baru_screen.dart';
@@ -87,6 +88,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           PenggunaProfileScreen(),
         ],
         subRoutes: {
+          RoutePaths.pengguna: [
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiScreen(),
+            ),
+          ],
           RoutePaths.penggunaKonsultasi: [
             // 'baru' harus didaftarkan SEBELUM ':id'.
             GoRoute(
@@ -149,6 +156,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (_, state) =>
                       EdukasiFormScreen(edukasiId: state.pathParameters['id']),
                 ),
+                GoRoute(
+                  path: 'notifikasi',
+                  builder: (_, _) => const NotifikasiScreen(),
+                ),
               ],
             ),
           ],
@@ -187,6 +198,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           SuperadminProfileScreen(),
         ],
         subRoutes: {
+          RoutePaths.superadmin: [
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiScreen(),
+            ),
+          ],
           RoutePaths.superadminSettings: [
             GoRoute(
               path: 'apotek',

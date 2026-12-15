@@ -27,6 +27,7 @@ class Konsultasi extends Equatable {
     required this.updatedAt,
     this.apotekerId,
     this.apotekerNama,
+    this.lastSenderId = '',
   });
 
   /// Melempar [FormatException] jika status tidak valid.
@@ -51,6 +52,7 @@ class Konsultasi extends Equatable {
       apotekerNama: data['apotekerNama'] as String?,
       topik: text('topik'),
       status: KonsultasiStatus.fromValue(text('status')),
+      lastSenderId: text('lastSenderId'),
       lastMessage: text('lastMessage'),
       lastMessageAt:
           (data['lastMessageAt'] as Timestamp?)?.toDate() ?? createdAt,
@@ -68,6 +70,7 @@ class Konsultasi extends Equatable {
   final String? apotekerNama;
   final String topik;
   final KonsultasiStatus status;
+  final String lastSenderId;
   final String lastMessage;
   final DateTime lastMessageAt;
   final DateTime createdAt;
@@ -90,6 +93,7 @@ class Konsultasi extends Equatable {
         apotekerNama,
         topik,
         status,
+        lastSenderId,
         lastMessage,
         lastMessageAt,
         createdAt,

@@ -6,6 +6,8 @@ abstract final class RoutePaths {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
+    /// Kotak masuk notifikasi milik [role], di bawah tab dashboard-nya.
+  static String notifikasiFor(UserRole role) => '${basePath(role)}/notifikasi';
 
   // Pengguna
   static const String pengguna = '/pengguna';

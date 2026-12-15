@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'navigation/app_router.dart';
 import 'theme/app_theme.dart';
+import 'widgets/notifikasi_host.dart';
 
 /// Root widget. Navigasi sepenuhnya dikendalikan GoRouter.
 class HalObatApp extends ConsumerWidget {
@@ -17,9 +18,35 @@ class HalObatApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) =>
+          NotifikasiHost(child: child ?? const SizedBox.shrink()),
     );
   }
 }
+
+
+// import 'package:flutter/material.dart';
+// import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// import 'navigation/app_router.dart';
+// import 'theme/app_theme.dart';
+
+// /// Root widget. Navigasi sepenuhnya dikendalikan GoRouter.
+// class HalObatApp extends ConsumerWidget {
+//   const HalObatApp({super.key});
+
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     return MaterialApp.router(
+//       title: 'HalObat',
+//       debugShowCheckedModeBanner: false,
+//       theme: AppTheme.light,
+//       darkTheme: AppTheme.dark,
+//       themeMode: ThemeMode.system,
+//       routerConfig: ref.watch(routerProvider),
+//     );
+//   }
+// }
 
 // import 'package:flutter/material.dart';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
