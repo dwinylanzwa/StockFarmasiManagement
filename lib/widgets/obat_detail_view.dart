@@ -63,6 +63,7 @@ class ObatDetailView extends StatelessWidget {
         const SizedBox(height: 24),
         KetersediaanSection(
           obatId: obat.id,
+          obatNama: obat.displayName,
           requiresPrescription: obat.golongan.requiresPrescription,
         ),
       ],

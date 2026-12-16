@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../errors/admin_exception.dart';
 import '../models/ketersediaan.dart';
 import '../models/obat_golongan.dart';
+import '../models/pesanan.dart';
 import '../models/stok_obat.dart';
 import '../models/transaksi_stok.dart';
 
@@ -161,6 +162,32 @@ class StokService {
     });
   }
 
+    /// Mengatur harga jual satu obat di apotek ini. Menulis stok dan ringkasan
+  /// ketersediaan dalam satu transaksi. Tidak membuat catatan riwayat
+  /// karena jumlah stok tidak berubah.
+  Future<void> aturHarga(String apotekId, String obatId, int harga) {
+    final stokRef = _stok(apotekId).doc(obatId);
+    final ketersediaanRef = _ketersediaan(apotekId, obatId);
+
+    return _firestore.runTransaction<void>((tx) async {
+      final snapshot = await tx.get(stokRef);
+      final current = snapshot.exists
+          ? StokObat.fromFirestore(snapshot)
+          : StokObat(obatId: obatId);
+      final next = current.withHarga(harga);
+
+      tx
+        ..set(stokRef, {
+          ...next.toMap(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        ..set(ketersediaanRef, {
+          ...Ketersediaan.fromStok(apotekId, next).toMap(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+    });
+  }
+
   /// Membuat ulang ringkasan ketersediaan dari seluruh stok apotek.
   /// Dipakai untuk stok yang dibuat sebelum fitur ketersediaan ada.
   /// Mengembalikan jumlah obat yang disinkronkan.
@@ -198,6 +225,126 @@ class StokService {
     if (pending > 0) await batch.commit();
     return total;
   }
+
+  /// Mengemas pesanan: mengurangi stok tiap item dengan aturan FEFO,
+  /// menulis ringkasan ketersediaan dan riwayat transaksi, lalu mengubah
+  /// status pesanan menjadi Dikemas. Semuanya dalam SATU transaksi: jika
+  /// salah satu item stoknya kurang, tidak ada yang berubah.
+  Future<void> kemasPesanan({
+    required String pesananId,
+    required String oleh,
+    required String olehNama,
+    required DateTime now,
+  }) {
+    final pesananRef = _firestore.collection('pesanan').doc(pesananId);
+
+    return _firestore.runTransaction<void>((tx) async {
+      final pesananSnap = await tx.get(pesananRef);
+      if (!pesananSnap.exists) {
+        throw const AdminActionException('Pesanan tidak ditemukan.');
+      }
+      final Pesanan pesanan;
+      try {
+        pesanan = Pesanan.fromFirestore(pesananSnap);
+      } on FormatException {
+        throw const AdminActionException('Data pesanan bermasalah.');
+      }
+      if (pesanan.status != StatusPesanan.diproses) {
+        throw const AdminActionException(
+          'Pesanan sudah tidak berstatus Diproses. Muat ulang halaman ini.',
+        );
+      }
+
+      final apotekId = pesanan.apotekId;
+
+      // Semua pembacaan harus sebelum penulisan.
+      final obatSnaps = <DocumentSnapshot<Map<String, dynamic>>>[];
+      final stokSnaps = <DocumentSnapshot<Map<String, dynamic>>>[];
+      for (final item in pesanan.items) {
+        obatSnaps.add(
+          await tx.get(_firestore.collection('obat').doc(item.obatId)),
+        );
+        stokSnaps.add(await tx.get(_stok(apotekId).doc(item.obatId)));
+      }
+
+      final keluar = <_KeluarItem>[];
+      for (var i = 0; i < pesanan.items.length; i++) {
+        final item = pesanan.items[i];
+        final obatData = obatSnaps[i].data();
+        if (obatData == null) {
+          throw AdminActionException('${item.nama} tidak ada di katalog.');
+        }
+        final golongan =
+            ObatGolongan.fromValue(obatData['golongan'] as String? ?? '');
+        final stok = stokSnaps[i].exists
+            ? StokObat.fromFirestore(stokSnaps[i])
+            : StokObat(obatId: item.obatId);
+
+        try {
+          final hasil = stok.issueFefoDetailed(item.jumlah, now);
+          keluar.add(
+            _KeluarItem(
+              obatId: item.obatId,
+              obatNama: obatData['nama'] as String? ?? item.nama,
+              golongan: golongan,
+              stok: hasil.stok,
+              rincian: hasil.rincian,
+              jumlah: item.jumlah,
+            ),
+          );
+        } on AdminActionException catch (e) {
+          throw AdminActionException('${item.nama}: ${e.message}');
+        }
+      }
+
+      final alasan = 'Pesanan #${pesananId.substring(0, 6).toUpperCase()}';
+      for (final k in keluar) {
+        tx
+          ..set(_stok(apotekId).doc(k.obatId), {
+            ...k.stok.toMap(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(_ketersediaan(apotekId, k.obatId), {
+            ...Ketersediaan.fromStok(apotekId, k.stok).toMap(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(_transaksi(apotekId).doc(), {
+            'obatId': k.obatId,
+            'obatNama': k.obatNama,
+            'golongan': k.golongan.value,
+            'tipe': TransaksiTipe.keluar.value,
+            'jumlah': k.jumlah,
+            'rincian': k.rincian.map((r) => r.toMap()).toList(),
+            'alasan': alasan,
+            'oleh': oleh,
+            'olehNama': olehNama,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+      }
+
+      tx.update(pesananRef, {
+        'status': StatusPesanan.dikemas.kode,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
 }
 
 final stokServiceProvider = Provider<StokService>((ref) => StokService());
+class _KeluarItem {
+  const _KeluarItem({
+    required this.obatId,
+    required this.obatNama,
+    required this.golongan,
+    required this.stok,
+    required this.rincian,
+    required this.jumlah,
+  });
+
+  final String obatId;
+  final String obatNama;
+  final ObatGolongan golongan;
+  final StokObat stok;
+  final List<BatchMutasi> rincian;
+  final int jumlah;
+}

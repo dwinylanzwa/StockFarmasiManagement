@@ -46,3 +46,13 @@ final apotekPenyediaProvider = Provider.autoDispose
     ),
   );
 });
+
+typedef KetersediaanKey = ({String apotekId, String obatId});
+
+/// Ketersediaan (stok dan harga terbaru) satu obat di satu apotek.
+final ketersediaanItemProvider = StreamProvider.autoDispose
+    .family<Ketersediaan?, KetersediaanKey>((ref, key) {
+  return ref
+      .watch(ketersediaanServiceProvider)
+      .watchOne(key.apotekId, key.obatId);
+});

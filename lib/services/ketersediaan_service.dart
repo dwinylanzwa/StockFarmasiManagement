@@ -31,6 +31,24 @@ class KetersediaanService {
       return list;
     });
   }
+
+  /// Ketersediaan satu obat di satu apotek, realtime. `null` jika belum
+  /// ada atau dokumennya rusak.
+  Stream<Ketersediaan?> watchOne(String apotekId, String obatId) {
+    return _firestore
+        .collection('ketersediaan')
+        .doc(Ketersediaan.docId(apotekId, obatId))
+        .snapshots()
+        .map((doc) {
+      if (!doc.exists) return null;
+      try {
+        return Ketersediaan.fromFirestore(doc);
+      } on FormatException catch (e) {
+        debugPrint('[KetersediaanService] Dilewati (${doc.id}): $e');
+        return null;
+      }
+    });
+  }
 }
 
 final ketersediaanServiceProvider = Provider<KetersediaanService>((ref) {

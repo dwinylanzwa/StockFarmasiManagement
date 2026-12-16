@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../navigation/route_paths.dart';
 import '../../providers/current_user_provider.dart';
 import '../../widgets/my_apotek_card.dart';
+import '../../widgets/pesanan_masuk_card.dart';
 import '../../widgets/rbac_debug_panel.dart';
 import '../../widgets/stok_alert_card.dart';
+import '../../widgets/notifikasi_lonceng.dart';
 
 class ApotekerDashboardScreen extends ConsumerWidget {
   const ApotekerDashboardScreen({super.key});
@@ -17,11 +19,17 @@ class ApotekerDashboardScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard Apoteker')),
+      appBar: AppBar(
+        title: const Text(
+          'Dashboard Pengguna',
+        ), // apoteker: 'Dashboard Apoteker'
+        actions: const [NotifikasiLonceng()],
+      ),
       body: ListView(
         children: [
           const MyApotekCard(),
           const StokAlertCard(),
+          const PesananMasukCard(),
           Card(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ListTile(
