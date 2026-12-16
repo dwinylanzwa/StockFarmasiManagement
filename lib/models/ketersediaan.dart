@@ -21,15 +21,16 @@ class SebaranBatch extends Equatable {
 /// Ringkasan ketersediaan satu obat di satu apotek.
 ///
 /// Boleh dibaca semua user aktif (Firestore: `ketersediaan/{apotekId}_{obatId}`).
-/// Sengaja TIDAK memuat nomor lot, harga, atau detail batch lain.
+/// Sengaja TIDAK memuat nomor lot atau detail batch lain.
 class Ketersediaan extends Equatable {
   const Ketersediaan({
     required this.apotekId,
     required this.obatId,
     this.sebaran = const [],
+    this.harga = 0,
   });
 
-  /// Meringkas [stok] menjadi sebaran per tanggal kedaluwarsa.
+  /// Meringkas [stok] menjadi sebaran per tanggal kedaluwarsa dan harga.
   factory Ketersediaan.fromStok(String apotekId, StokObat stok) {
     final perTanggal = <int, int>{};
     for (final batch in stok.batches) {
@@ -44,6 +45,7 @@ class Ketersediaan extends Equatable {
     return Ketersediaan(
       apotekId: apotekId,
       obatId: stok.obatId,
+      harga: stok.harga,
       sebaran: [
         for (final t in tanggal)
           SebaranBatch(kedaluwarsa: t, jumlah: perTanggal[t]!),
@@ -78,12 +80,23 @@ class Ketersediaan extends Equatable {
       }
       list.add(SebaranBatch(kedaluwarsa: exp, jumlah: qty));
     }
-    return Ketersediaan(apotekId: apotekId, obatId: obatId, sebaran: list);
+
+    // Dokumen yang dibuat sebelum fitur harga tidak punya field ini.
+    final harga = data['harga'];
+    return Ketersediaan(
+      apotekId: apotekId,
+      obatId: obatId,
+      sebaran: list,
+      harga: harga is int ? harga : 0,
+    );
   }
 
   final String apotekId;
   final String obatId;
   final List<SebaranBatch> sebaran;
+
+  /// Harga jual per unit (rupiah). 0 berarti belum ditetapkan.
+  final int harga;
 
   /// ID dokumen. Harus sama dengan aturan di `firestore.rules`.
   static String docId(String apotekId, String obatId) => '${apotekId}_$obatId';
@@ -105,9 +118,8 @@ class Ketersediaan extends Equatable {
   DateTime? kedaluwarsaTerdekat(DateTime now) {
     final aktif = _belumKedaluwarsa(now).toList();
     if (aktif.isEmpty) return null;
-    final terdekat = aktif
-        .map((s) => s.kedaluwarsa)
-        .reduce((a, b) => a < b ? a : b);
+    final terdekat =
+        aktif.map((s) => s.kedaluwarsa).reduce((a, b) => a < b ? a : b);
     return decodeDate(terdekat);
   }
 
@@ -116,10 +128,11 @@ class Ketersediaan extends Equatable {
     return {
       'apotekId': apotekId,
       'obatId': obatId,
+      'harga': harga,
       'sebaran': sebaran.map((s) => s.toMap()).toList(),
     };
   }
 
   @override
-  List<Object?> get props => [apotekId, obatId, sebaran];
+  List<Object?> get props => [apotekId, obatId, sebaran, harga];
 }

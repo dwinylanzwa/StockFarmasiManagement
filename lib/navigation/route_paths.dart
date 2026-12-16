@@ -7,12 +7,16 @@ abstract final class RoutePaths {
   static const String login = '/login';
   static const String register = '/register';
 
+  /// Kotak masuk notifikasi milik [role], di bawah tab dashboard-nya.
+  static String notifikasiFor(UserRole role) => '${basePath(role)}/notifikasi';
+
   // Pengguna
   static const String pengguna = '/pengguna';
   static const String penggunaObat = '/pengguna/obat';
   static const String penggunaEdukasi = '/pengguna/edukasi';
   static const String penggunaKonsultasi = '/pengguna/konsultasi';
   static const String penggunaProfile = '/pengguna/profile';
+  static const String penggunaKeranjang = '/pengguna/obat/keranjang';
 
   // Apoteker
   static const String apoteker = '/apoteker';
@@ -49,15 +53,28 @@ abstract final class RoutePaths {
       '/superadmin/settings/apotek/tambah';
   static String superadminApotekDetail(String id) => '$superadminApotek/$id';
 
+  // kelola pesanan
+  static const String penggunaResep = '/pengguna/obat/resep';
+  static const String penggunaCheckout = '/pengguna/obat/checkout';
+  static const String penggunaPembayaran = '/pengguna/obat/pembayaran';
+  static const String penggunaPesanan = '/pengguna/pesanan';
+  static String penggunaPesananDetail(String id) => '$penggunaPesanan/$id';
+
+  static const String apotekerPesanan = '/apoteker/pesanan';
+  static String apotekerPesananDetail(String id) => '$apotekerPesanan/$id';
+
+  static String pembayaranDi(String pesananId) =>
+      '$penggunaPembayaran/$pesananId';
+
   /// Path induk (area) milik sebuah [role].
   ///
   /// `switch` ini exhaustive: menambah role baru di [UserRole] akan
   /// menimbulkan error kompilasi di sini sampai base path-nya didaftarkan.
   static String basePath(UserRole role) => switch (role) {
-        UserRole.pengguna => pengguna,
-        UserRole.apoteker => apoteker,
-        UserRole.superadmin => superadmin,
-      };
+    UserRole.pengguna => pengguna,
+    UserRole.apoteker => apoteker,
+    UserRole.superadmin => superadmin,
+  };
 
   /// Halaman utama (dashboard) untuk [role].
   static String homeFor(UserRole role) => basePath(role);
@@ -79,7 +96,8 @@ abstract final class RoutePaths {
     }
     return null;
   }
-    // Detail obat (Pengguna) dan form obat (Apoteker)
+
+  // Detail obat (Pengguna) dan form obat (Apoteker)
   static String penggunaObatDetail(String id) => '$penggunaObat/$id';
   static const String apotekerObatTambah = '/apoteker/obat/tambah';
   static String apotekerObatDetail(String id) => '$apotekerObat/$id';

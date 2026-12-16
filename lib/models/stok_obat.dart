@@ -7,12 +7,21 @@ import '../errors/admin_exception.dart';
 import 'batch.dart';
 import 'transaksi_stok.dart';
 
+abstract final class HargaLimits {
+  /// Harus sama dengan batas di `firestore.rules`.
+  static const int maks = 100000000;
+}
+
 /// Stok satu obat di satu apotek (Firestore: `apotek/{id}/stok/{obatId}`).
 ///
 /// Semua method perubahan **tidak mengubah objek ini**; mereka mengembalikan
 /// [StokObat] baru, sehingga aman dipakai ulang di dalam transaksi.
 class StokObat extends Equatable {
-  const StokObat({required this.obatId, this.batches = const []});
+  const StokObat({
+    required this.obatId,
+    this.batches = const [],
+    this.harga = 0,
+  });
 
   /// Melempar [FormatException] jika dokumen atau salah satu batch rusak.
   factory StokObat.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -32,11 +41,21 @@ class StokObat extends Equatable {
       }
       list.add(Batch.fromMap(entry.key, value));
     }
-    return StokObat(obatId: doc.id, batches: list);
+
+    // Dokumen yang dibuat sebelum fitur harga tidak punya field ini.
+    final harga = data['harga'];
+    return StokObat(
+      obatId: doc.id,
+      batches: list,
+      harga: harga is int ? harga : 0,
+    );
   }
 
   final String obatId;
   final List<Batch> batches;
+
+  /// Harga jual per unit dalam rupiah. 0 berarti belum ditetapkan.
+  final int harga;
 
   /// Batch urut FEFO: kedaluwarsa paling cepat lebih dulu.
   List<Batch> get fefoBatches {
@@ -62,6 +81,10 @@ class StokObat extends Equatable {
   List<Batch> batchSegera(DateTime now) =>
       batches.where((b) => b.statusAt(now) == BatchStatus.segera).toList();
 
+  StokObat withHarga(int harga) {
+    return StokObat(obatId: obatId, batches: batches, harga: harga);
+  }
+
   StokObat withBatch(Batch batch) {
     if (batches.length >= StokConfig.maxBatchPerObat) {
       throw const AdminActionException(
@@ -71,7 +94,11 @@ class StokObat extends Equatable {
     if (batches.any((b) => b.id == batch.id)) {
       throw const AdminActionException('Batch sudah ada. Silakan coba lagi.');
     }
-    return StokObat(obatId: obatId, batches: [...batches, batch]);
+    return StokObat(
+      obatId: obatId,
+      batches: [...batches, batch],
+      harga: harga,
+    );
   }
 
   StokObat withoutBatch(String batchId) {
@@ -81,6 +108,7 @@ class StokObat extends Equatable {
     return StokObat(
       obatId: obatId,
       batches: batches.where((b) => b.id != batchId).toList(),
+      harga: harga,
     );
   }
 
@@ -126,7 +154,7 @@ class StokObat extends Equatable {
       if (sisaBatch > 0) next.add(batch.copyWith(jumlah: sisaBatch));
     }
     return (
-      stok: StokObat(obatId: obatId, batches: next),
+      stok: StokObat(obatId: obatId, batches: next, harga: harga),
       rincian: rincian,
     );
   }
@@ -135,10 +163,11 @@ class StokObat extends Equatable {
   Map<String, Object?> toMap() {
     return {
       'obatId': obatId,
+      'harga': harga,
       'batches': {for (final b in batches) b.id: b.toMap()},
     };
   }
 
   @override
-  List<Object?> get props => [obatId, batches];
+  List<Object?> get props => [obatId, batches, harga];
 }
