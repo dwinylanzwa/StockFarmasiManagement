@@ -6,6 +6,13 @@ enum NotifikasiJenis {
   konsultasiBaru,
   konsultasiDiambil,
   artikelBaru,
+  resepDisetujui,
+  resepDitolak,
+  pesananDiproses,
+  pesananDikirim,
+  pesananSelesai,
+  pesananBaru,
+  pembayaranDiterima,
 }
 
 /// Satu notifikasi.
@@ -18,6 +25,7 @@ class NotifikasiItem extends Equatable {
     required this.waktu,
     this.konsultasiId = '',
     this.artikelId = '',
+    this.pesananId = '',
   });
 
   final String key;
@@ -27,6 +35,7 @@ class NotifikasiItem extends Equatable {
   final DateTime waktu;
   final String konsultasiId;
   final String artikelId;
+  final String pesananId;
 
   @override
   List<Object?> get props => [
@@ -37,5 +46,6 @@ class NotifikasiItem extends Equatable {
     waktu,
     konsultasiId,
     artikelId,
+    pesananId,
   ];
 }

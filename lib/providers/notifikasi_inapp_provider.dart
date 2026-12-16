@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/edukasi.dart';
 import '../models/konsultasi.dart';
 import '../models/notifikasi_item.dart';
+import '../models/pesanan.dart';
 import '../models/user_role.dart';
 import '../services/notifikasi_baca_prefs.dart';
 import '../utils/notifikasi_builder.dart';
 import 'current_user_provider.dart';
 import 'edukasi_provider.dart';
 import 'konsultasi_provider.dart';
+import 'pesanan_daftar_provider.dart';
 
 final notifikasiBacaPrefsProvider = Provider<NotifikasiBacaPrefs>((ref) {
   return NotifikasiBacaPrefs();
@@ -33,10 +35,19 @@ final notifikasiListProvider = Provider<List<NotifikasiItem>>((ref) {
       ? ref.watch(activeEdukasiStreamProvider).valueOrNull ?? <Edukasi>[]
       : <Edukasi>[];
 
+  final List<AsyncValue<List<Pesanan>>> sumberPesanan = switch (me.role) {
+    UserRole.pengguna => [ref.watch(myPesananProvider)],
+    UserRole.apoteker => [ref.watch(pesananApotekProvider)],
+    UserRole.superadmin => const [],
+  };
+
+  final pesanan = [for (final s in sumberPesanan) ...?s.valueOrNull];
+
   return NotifikasiBuilder.dari(
     konsultasi: konsultasi,
     me: me,
     artikel: artikel,
+    pesanan: pesanan,
   );
 });
 
@@ -87,10 +98,12 @@ final notifikasiSiapProvider = Provider<bool>((ref) {
   return switch (me.role) {
     UserRole.pengguna =>
       ref.watch(myKonsultasiStreamProvider).hasValue &&
-          ref.watch(activeEdukasiStreamProvider).hasValue,
+          ref.watch(activeEdukasiStreamProvider).hasValue &&
+          ref.watch(myPesananProvider).hasValue,
     UserRole.apoteker =>
       ref.watch(antreanKonsultasiStreamProvider).hasValue &&
-          ref.watch(ditanganiKonsultasiStreamProvider).hasValue,
+          ref.watch(ditanganiKonsultasiStreamProvider).hasValue &&
+          ref.watch(pesananApotekProvider).hasValue,
     UserRole.superadmin => false,
   };
 });

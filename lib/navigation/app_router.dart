@@ -104,6 +104,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ],
             ),
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiInAppScreen(),
+            ),
           ],
           RoutePaths.penggunaKonsultasi: [
             // 'baru' harus didaftarkan SEBELUM ':id'.
@@ -118,12 +122,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ],
-          RoutePaths.pengguna: [
-            GoRoute(
-              path: 'notifikasi',
-              builder: (_, _) => const NotifikasiInAppScreen(),
-            ),
-          ],
+          
           RoutePaths.penggunaObat: [
             GoRoute(
               path: 'keranjang',

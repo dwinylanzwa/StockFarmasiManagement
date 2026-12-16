@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,27 @@ class NotifikasiInAppScreen extends ConsumerWidget {
       return '${RoutePaths.penggunaEdukasi}/${item.artikelId}';
     }
 
+    final jenisPesanan = switch (item.jenis) {
+      NotifikasiJenis.resepDisetujui ||
+      NotifikasiJenis.resepDitolak ||
+      NotifikasiJenis.pesananDiproses ||
+      NotifikasiJenis.pesananDikirim ||
+      NotifikasiJenis.pesananSelesai ||
+      NotifikasiJenis.pesananBaru ||
+      NotifikasiJenis.pembayaranDiterima => true,
+      _ => false,
+    };
+
+    if (jenisPesanan) {
+      return switch (role) {
+        UserRole.pengguna =>
+          RoutePaths.penggunaPesananDetail(item.pesananId),
+        UserRole.apoteker =>
+          RoutePaths.apotekerPesananDetail(item.pesananId),
+        UserRole.superadmin => RoutePaths.superadmin,
+      };
+    }
+
     return switch (role) {
       UserRole.pengguna => RoutePaths.penggunaKonsultasiDetail(
         item.konsultasiId,
@@ -34,6 +56,13 @@ class NotifikasiInAppScreen extends ConsumerWidget {
       NotifikasiJenis.konsultasiBaru => Icons.mark_unread_chat_alt_outlined,
       NotifikasiJenis.konsultasiDiambil => Icons.how_to_reg_outlined,
       NotifikasiJenis.artikelBaru => Icons.article_outlined,
+      NotifikasiJenis.resepDisetujui => Icons.verified_outlined,
+      NotifikasiJenis.resepDitolak => Icons.cancel_outlined,
+      NotifikasiJenis.pesananDiproses => Icons.inventory_2_outlined,
+      NotifikasiJenis.pesananDikirim => Icons.local_shipping_outlined,
+      NotifikasiJenis.pesananSelesai => Icons.check_circle_outline,
+      NotifikasiJenis.pesananBaru => Icons.shopping_bag_outlined,
+      NotifikasiJenis.pembayaranDiterima => Icons.payments_outlined,
     };
   }
 
