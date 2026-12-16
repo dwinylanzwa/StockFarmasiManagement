@@ -179,6 +179,7 @@ class Pesanan extends Equatable {
     required this.sudahBayar,
     required this.alasanBatal,
     this.dibuat,
+    this.updatedAt,
   });
 
   /// Pesanan baru dari keranjang. [id] kosong sampai disimpan.
@@ -252,6 +253,7 @@ class Pesanan extends Equatable {
     }
 
     final dibuat = d['createdAt'];
+    final diperbarui = d['updatedAt'];
     return Pesanan(
       id: doc.id,
       userId: teks('userId'),
@@ -273,6 +275,7 @@ class Pesanan extends Equatable {
       alasanBatal: teks('alasanBatal'),
       // Null sesaat setelah ditulis, sebelum server mengisi waktu.
       dibuat: dibuat is Timestamp ? dibuat.toDate() : null,
+      updatedAt: diperbarui is Timestamp ? diperbarui.toDate() : null,
     );
   }
 
@@ -297,6 +300,7 @@ class Pesanan extends Equatable {
   final bool sudahBayar;
   final String alasanBatal;
   final DateTime? dibuat;
+  final DateTime? updatedAt;
 
   bool get adaResep => statusResep != StatusResep.tidakPerlu;
 
@@ -337,5 +341,6 @@ class Pesanan extends Equatable {
         resepAi,
         sudahBayar,
         alasanBatal,
+        updatedAt,
       ];
 }

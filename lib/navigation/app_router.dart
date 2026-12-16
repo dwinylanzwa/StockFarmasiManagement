@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/notifikasi_inapp_screen.dart';
 import '../models/auth_state.dart';
 import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
@@ -20,7 +21,6 @@ import '../screens/apoteker/pesanan_masuk_screen.dart';
 import '../screens/konsultasi_chat_screen.dart';
 import '../screens/login_page.dart';
 import '../screens/not_found_page.dart';
-import '../screens/notifikasi_screen.dart';
 import '../screens/pengguna/edukasi_detail_screen.dart';
 import '../screens/pengguna/edukasi_screen.dart';
 import '../screens/pengguna/keranjang_screen.dart';
@@ -72,14 +72,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       return NotFoundPage(homePath: home);
     },
     routes: [
-      GoRoute(
-        path: RoutePaths.splash,
-        builder: (_, _) => const SplashPage(),
-      ),
-      GoRoute(
-        path: RoutePaths.login,
-        builder: (_, _) => const LoginPage(),
-      ),
+      GoRoute(path: RoutePaths.splash, builder: (_, _) => const SplashPage()),
+      GoRoute(path: RoutePaths.login, builder: (_, _) => const LoginPage()),
       GoRoute(
         path: RoutePaths.register,
         builder: (_, _) => const RegisterPage(),
@@ -97,10 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
         subRoutes: {
           RoutePaths.pengguna: [
-            GoRoute(
-              path: 'notifikasi',
-              builder: (_, _) => const NotifikasiScreen(),
-            ),
+            
             GoRoute(
               path: 'pesanan',
               builder: (_, _) => const PesananSayaScreen(),
@@ -112,6 +103,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
               ],
+            ),
+            GoRoute(
+              path: 'notifikasi',
+              builder: (_, _) => const NotifikasiInAppScreen(),
             ),
           ],
           RoutePaths.penggunaKonsultasi: [
@@ -127,15 +122,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ],
+          
           RoutePaths.penggunaObat: [
             GoRoute(
               path: 'keranjang',
               builder: (_, _) => const KeranjangScreen(),
             ),
-            GoRoute(
-              path: 'resep',
-              builder: (_, _) => const ResepScreen(),
-            ),
+            GoRoute(path: 'resep', builder: (_, _) => const ResepScreen()),
             GoRoute(
               path: 'checkout',
               builder: (_, _) => const CheckoutScreen(),
@@ -207,17 +200,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ],
             ),
+            // ===== BARU: mulai =====
             GoRoute(
               path: 'notifikasi',
-              builder: (_, _) => const NotifikasiScreen(),
+              builder: (_, _) => const NotifikasiInAppScreen(),
             ),
+            // ===== BARU: selesai =====
           ],
           RoutePaths.apotekerObat: [
             // 'tambah' harus didaftarkan SEBELUM ':id'.
-            GoRoute(
-              path: 'tambah',
-              builder: (_, _) => const ObatFormScreen(),
-            ),
+            GoRoute(path: 'tambah', builder: (_, _) => const ObatFormScreen()),
             GoRoute(
               path: ':id',
               builder: (_, state) =>
@@ -247,12 +239,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           SuperadminProfileScreen(),
         ],
         subRoutes: {
-          RoutePaths.superadmin: [
-            GoRoute(
-              path: 'notifikasi',
-              builder: (_, _) => const NotifikasiScreen(),
-            ),
-          ],
+          
           RoutePaths.superadminSettings: [
             GoRoute(
               path: 'apotek',
@@ -313,8 +300,6 @@ StatefulShellRoute _roleShell(
     ],
   );
 }
-
-
 
 // import 'package:flutter/foundation.dart';
 // import 'package:flutter/widgets.dart';

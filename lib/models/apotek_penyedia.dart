@@ -18,7 +18,7 @@ class ApotekPenyedia {
   final int tersedia;
   final bool sedangBuka;
   final DateTime? kedaluwarsaTerdekat;
-  
+
 
   /// Jarak garis lurus dari lokasi Pengguna; `null` jika lokasi belum ada.
   final double? jarakMeter;

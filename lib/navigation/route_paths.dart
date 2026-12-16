@@ -6,7 +6,8 @@ abstract final class RoutePaths {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
-    /// Kotak masuk notifikasi milik [role], di bawah tab dashboard-nya.
+
+  /// Kotak masuk notifikasi milik [role], di bawah tab dashboard-nya.
   static String notifikasiFor(UserRole role) => '${basePath(role)}/notifikasi';
 
   // Pengguna
@@ -70,10 +71,10 @@ abstract final class RoutePaths {
   /// `switch` ini exhaustive: menambah role baru di [UserRole] akan
   /// menimbulkan error kompilasi di sini sampai base path-nya didaftarkan.
   static String basePath(UserRole role) => switch (role) {
-        UserRole.pengguna => pengguna,
-        UserRole.apoteker => apoteker,
-        UserRole.superadmin => superadmin,
-      };
+    UserRole.pengguna => pengguna,
+    UserRole.apoteker => apoteker,
+    UserRole.superadmin => superadmin,
+  };
 
   /// Halaman utama (dashboard) untuk [role].
   static String homeFor(UserRole role) => basePath(role);
@@ -95,7 +96,8 @@ abstract final class RoutePaths {
     }
     return null;
   }
-    // Detail obat (Pengguna) dan form obat (Apoteker)
+
+  // Detail obat (Pengguna) dan form obat (Apoteker)
   static String penggunaObatDetail(String id) => '$penggunaObat/$id';
   static const String apotekerObatTambah = '/apoteker/obat/tambah';
   static String apotekerObatDetail(String id) => '$apotekerObat/$id';
