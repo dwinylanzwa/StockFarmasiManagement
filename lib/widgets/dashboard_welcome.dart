@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user_role.dart';
 import '../providers/current_user_provider.dart';
-import 'rbac_debug_panel.dart';
 
 /// Isi dashboard sementara: nama user dan role tempat ia login.
 class DashboardWelcome extends ConsumerWidget {
@@ -38,8 +37,6 @@ class DashboardWelcome extends ConsumerWidget {
               'Anda login sebagai ${role.label}',
               style: theme.textTheme.bodyLarge,
             ),
-            const SizedBox(height: 32),
-            const RbacDebugPanel(),
           ],
         ),
       ),

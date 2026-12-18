@@ -7,6 +7,7 @@ import '../navigation/route_paths.dart';
 import '../providers/auth_provider.dart';
 import '../utils/validators.dart';
 import '../widgets/password_field.dart';
+import '../theme/app_theme.dart';
 
 /// Registrasi mandiri. SENGAJA tidak ada pilihan role: semua akun yang
 /// dibuat di sini berstatus Pengguna.
@@ -58,9 +59,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           content: Text('Registrasi berhasil. Silakan login.'),
         ),
       );
-      // SEMENTARA: di Tahap 1D diganti context.go('/login').
-      // Navigator.of(context).pop();
-        context.go(RoutePaths.login);
+      context.go(RoutePaths.login);
     } on AuthException catch (e) {
       if (mounted) setState(() => _errorMessage = e.message);
     } catch (e, st) {
@@ -68,124 +67,176 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (mounted) {
         setState(() => _errorMessage = 'Terjadi kesalahan tak terduga.');
       }
-    }finally {
+    } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
+  Widget _label(String teks) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(teks,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.bold)),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = AppTheme.light;
+    const gelap = Color(0xFF2C3B59);
 
-    return Scaffold(
-           appBar: AppBar(
-        title: const Text('Daftar Akun'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(RoutePaths.login),
-        ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_errorMessage != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _errorMessage!,
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: AppTheme.biruMuda,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(36),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Daftar',
                           style: TextStyle(
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
+                              color: Colors.white,
+                              fontSize: 33,
+                              fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Dengan mendaftar, Anda menyetujui Ketentuan Penggunaan.',
+                        style: TextStyle(color: gelap, fontSize: 11),
+                      ),
+                      const SizedBox(height: 32),
+                      if (_errorMessage != null) ...[
+                        _MessageBox(
+                          message: _errorMessage!,
+                          color: theme.colorScheme.errorContainer,
+                          onColor: theme.colorScheme.onErrorContainer,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      _label('Nama Lengkap'),
+                      TextFormField(
+                        controller: _namaController,
+                        enabled: !_isSubmitting,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
+                        validator: Validators.nama,
+                        decoration: const InputDecoration(hintText: 'Nama Lengkap'),
+                      ),
+                      const SizedBox(height: 16),
+                      _label('Surel'),
+                      TextFormField(
+                        controller: _emailController,
+                        enabled: !_isSubmitting,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        validator: Validators.email,
+                        decoration: const InputDecoration(hintText: 'Surel'),
+                      ),
+                      const SizedBox(height: 16),
+                      _label('Kata Sandi'),
+                      PasswordField(
+                        controller: _passwordController,
+                        label: 'Kata Sandi',
+                        hint: 'Kata Sandi',
+                        enabled: !_isSubmitting,
+                        validator: Validators.newPassword,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.newPassword],
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Minimal 8 karakter, mengandung huruf dan angka.',
+                          style: TextStyle(color: Colors.white, fontSize: 11),
                         ),
                       ),
                       const SizedBox(height: 16),
+                      _label('Konfirmasi Kata Sandi'),
+                      PasswordField(
+                        controller: _confirmController,
+                        label: 'Konfirmasi Kata Sandi',
+                        hint: 'Konfirmasi Kata Sandi',
+                        enabled: !_isSubmitting,
+                        validator: Validators.confirmPassword(
+                          () => _passwordController.text,
+                        ),
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.newPassword],
+                        onFieldSubmitted: (_) => _submit(),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _isSubmitting ? null : _submit,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Daftar'),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Row(children: [
+                          Expanded(child: Divider(color: Colors.white54)),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Text('atau',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 11)),
+                          ),
+                          Expanded(child: Divider(color: Colors.white54)),
+                        ]),
+                      ),
+                      TextButton(
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => context.go(RoutePaths.login),
+                        style: TextButton.styleFrom(foregroundColor: gelap),
+                        child: const Text('Sudah punya akun? Masuk disini.',
+                            style: TextStyle(fontSize: 11)),
+                      ),
                     ],
-                    TextFormField(
-                      controller: _namaController,
-                      enabled: !_isSubmitting,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.name],
-                      validator: Validators.nama,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama lengkap',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _emailController,
-                      enabled: !_isSubmitting,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      validator: Validators.email,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _passwordController,
-                      label: 'Password',
-                      enabled: !_isSubmitting,
-                      validator: Validators.newPassword,
-                      autofillHints: const [AutofillHints.newPassword],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Minimal 8 karakter, mengandung huruf dan angka.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _confirmController,
-                      label: 'Konfirmasi password',
-                      enabled: !_isSubmitting,
-                      validator: Validators.confirmPassword(
-                        () => _passwordController.text,
-                      ),
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _isSubmitting ? null : _submit,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Daftar'),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => context.go(RoutePaths.login),
-                      child: const Text('Sudah punya akun? Login'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MessageBox extends StatelessWidget {
+  const _MessageBox({
+    required this.message,
+    required this.color,
+    required this.onColor,
+  });
+
+  final String message;
+  final Color color;
+  final Color onColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(message, style: TextStyle(color: onColor)),
     );
   }
 }

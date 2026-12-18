@@ -10,6 +10,7 @@ class PasswordField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.onFieldSubmitted,
     this.autofillHints,
+    this.hint,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class PasswordField extends StatefulWidget {
   final TextInputAction textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
+  final String? hint;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -41,8 +43,9 @@ class _PasswordFieldState extends State<PasswordField> {
       enableSuggestions: false,
       autocorrect: false,
       decoration: InputDecoration(
-        labelText: widget.label,
-        prefixIcon: const Icon(Icons.lock_outline),
+        labelText: widget.hint == null ? widget.label : null,
+        hintText: widget.hint,
+        prefixIcon: widget.hint == null ? const Icon(Icons.lock_outline) : null,
         suffixIcon: IconButton(
           tooltip: _obscure ? 'Tampilkan password' : 'Sembunyikan password',
           icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),

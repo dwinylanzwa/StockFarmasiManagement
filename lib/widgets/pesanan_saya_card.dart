@@ -21,7 +21,7 @@ class PesananSayaCard extends ConsumerWidget {
         .length;
 
     return Card(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      margin: EdgeInsets.zero,
       child: ListTile(
         leading: Badge(
           isLabelVisible: aktif > 0,

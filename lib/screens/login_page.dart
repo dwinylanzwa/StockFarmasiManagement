@@ -8,6 +8,7 @@ import '../navigation/route_paths.dart';
 import '../providers/auth_provider.dart';
 import '../utils/validators.dart';
 import '../widgets/password_field.dart';
+import '../theme/app_theme.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -72,129 +73,151 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _openRegister() => context.go(RoutePaths.register);
+    void _belumTersedia(String fitur) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$fitur belum tersedia.')));
+  }
 
-  @override
+  Widget _label(String teks) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(teks,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.bold)),
+      );
+
+    @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final authState = ref.watch(authProvider);
-    final infoMessage =
-        authState is AuthUnauthenticated ? authState.message : null;
+    final info = authState is AuthUnauthenticated ? authState.message : null;
+    final theme = AppTheme.light;
+    const gelap = Color(0xFF2C3B59);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.asset(
-                        "assets/images/halobat_logo.png",
-                      height: 80,
-                      width: 80,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'HalObat',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Masuk untuk melanjutkan',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    if (infoMessage != null && _errorMessage == null) ...[
-                      _MessageBox(
-                        message: infoMessage,
-                        color: theme.colorScheme.secondaryContainer,
-                        onColor: theme.colorScheme.onSecondaryContainer,
+    final tombolSosial = FilledButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: AppTheme.biru,
+    );
+
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: AppTheme.biruMuda,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(36),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Masuk',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 33,
+                              fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Dengan masuk, Anda menyetujui Ketentuan Penggunaan.',
+                        style: TextStyle(color: gelap, fontSize: 11),
+                      ),
+                      const SizedBox(height: 32),
+                      if (info != null && _errorMessage == null) ...[
+                        _MessageBox(
+                          message: info,
+                          color: theme.colorScheme.secondaryContainer,
+                          onColor: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (_errorMessage != null) ...[
+                        _MessageBox(
+                          message: _errorMessage!,
+                          color: theme.colorScheme.errorContainer,
+                          onColor: theme.colorScheme.onErrorContainer,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      _label('Surel'),
+                      TextFormField(
+                        controller: _emailController,
+                        enabled: !_isSubmitting,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        validator: Validators.email,
+                        decoration: const InputDecoration(hintText: 'Surel'),
                       ),
                       const SizedBox(height: 16),
+                      _label('Kata Sandi'),
+                      PasswordField(
+                        controller: _passwordController,
+                        label: 'Kata Sandi',
+                        hint: 'Kata Sandi',
+                        enabled: !_isSubmitting,
+                        validator: Validators.loginPassword,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        onFieldSubmitted: (_) => _submitEmail(),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => _belumTersedia('Lupa kata sandi'),
+                          style: TextButton.styleFrom(foregroundColor: gelap),
+                          child: const Text('Lupa kata sandi?',
+                              style: TextStyle(fontSize: 11)),
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: _isSubmitting ? null : _submitEmail,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Masuk'),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Row(children: [
+                          Expanded(child: Divider(color: Colors.white54)),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Text('atau',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 11)),
+                          ),
+                          Expanded(child: Divider(color: Colors.white54)),
+                        ]),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _isSubmitting ? null : _submitGoogle,
+                        style: tombolSosial,
+                        icon: const Icon(Icons.email_outlined,
+                            ),
+                        label: const Text('Masuk dengan Google'),
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        onPressed: () => _belumTersedia('Login Facebook'),
+                        style: tombolSosial,
+                        icon: const Icon(Icons.facebook,
+                            color: Color(0xFF1877F2)),
+                        label: const Text('Masuk dengan Facebook'),
+                      ),
+                      TextButton(
+                        onPressed: _isSubmitting ? null : _openRegister,
+                        style: TextButton.styleFrom(foregroundColor: gelap),
+                        child: const Text('Belum punya akun? Daftar disini.',
+                            style: TextStyle(fontSize: 11)),
+                      ),
                     ],
-                    if (_errorMessage != null) ...[
-                      _MessageBox(
-                        message: _errorMessage!,
-                        color: theme.colorScheme.errorContainer,
-                        onColor: theme.colorScheme.onErrorContainer,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    TextFormField(
-                      controller: _emailController,
-                      enabled: !_isSubmitting,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      validator: Validators.email,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _passwordController,
-                      label: 'Password',
-                      enabled: !_isSubmitting,
-                      validator: Validators.loginPassword,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      onFieldSubmitted: (_) => _submitEmail(),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _isSubmitting ? null : _submitEmail,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Login'),
-                    ),
-                    const SizedBox(height: 16),
-                    const Row(
-                      children: [
-                        Expanded(child: Divider()),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('atau'),
-                        ),
-                        Expanded(child: Divider()),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _isSubmitting ? null : _submitGoogle,
-                      icon: const Icon(Icons.account_circle_outlined),
-                      label: const Text('Masuk dengan Google'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text('Belum punya akun?'),
-                        TextButton(
-                          onPressed: _isSubmitting ? null : _openRegister,
-                          child: const Text('Daftar'),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
